@@ -161,6 +161,14 @@
 
   <div class="toolbar">
     <input class="input" id="filter" type="search" placeholder="Filtrar por título, repo o descripción…" autocomplete="off">
+    <select class="input" id="sortSel" aria-label="Ordenar la lista">
+      <option value="updated-desc">🕒 Actualizadas: recientes primero</option>
+      <option value="updated-asc">🕒 Actualizadas: antiguas primero</option>
+      <option value="created-desc">📅 Creadas: recientes primero</option>
+      <option value="created-asc">📅 Creadas: antiguas primero</option>
+      <option value="name-asc">🔤 Nombre: A–Z</option>
+      <option value="name-desc">🔤 Nombre: Z–A</option>
+    </select>
     <button class="btn" id="refreshBtn">↻ Actualizar</button>
     <button class="btn" id="installBtn" hidden>📲 Instalar app</button>
     <a class="btn primary" id="repoLink" href="#" target="_blank" rel="noopener">Ver repos</a>
@@ -187,68 +195,64 @@ const REPO_URL = 'https://github.com/' + USERNAME;
 const TITLES = {
   'Metadata-WAV-Studio-by-SandovalJon': 'Audio Studio',
   'Ruleta-by-SandovalJon': 'Ruleta de Imágenes',
+  'babylon-vs-three-js': 'Babylon vs Three.js',
+  'enamora-a-desi': 'Enamora a Desi',
+  'historia-usagi': 'Una tarde con Usagi',
   'marca-de-agua': 'Marca de Agua',
   'marca-de-agua-videos': 'Marca de Agua · Videos',
+  'mazmorra-procedural': 'Mazmorra Procedural',
   'mis-paginas': 'Mis páginas',
+  'neon-runner-3d': 'Neon Runner 3D',
   'nuevo-reproductor-de-musica': 'Sonando',
   'reproductor-de-musica': 'Reproductor de Música',
   'send-anywhere-p2p': 'Send Anywhere',
+  'un-dia-con-dise': 'Un día con Dise',
+  'usagi-luna-rota': 'Usagi · La noche de la luna rota',
   'ytmp3': 'YTMusic → MP3',
 };
 
 // Copia local de respaldo: se usa si la API no responde.
-// Fecha de captura: 2026-11-21 (verificada con la API pública).
+// Fecha de captura: 2026-12-17 (verificada con la API pública).
 const FALLBACK = [
-  {
-    name: 'Metadata-WAV-Studio-by-SandovalJon',
-    description: 'Edita metadatos, cambia portadas y convierte entre MP3 y WAV',
-    updated_at: '2026-10-14T05:03:46Z',
-  },
-  {
-    name: 'Ruleta-by-SandovalJon',
-    description: 'Ruleta de imágenes para sorteos y giros aleatorios',
-    updated_at: '2026-10-13T14:55:01Z',
-  },
-  {
-    name: 'marca-de-agua',
-    description: 'Añade una marca de agua de texto a varias fotos a la vez: abajo a la derecha, 50% de opacidad. 100% local en el navegador, descarga en ZIP.',
-    updated_at: '2026-11-11T02:45:43Z',
-  },
-  {
-    name: 'marca-de-agua-videos',
-    description: 'Marca de agua de texto en varios videos a la vez: abajo a la derecha, 50% de opacidad. 100% local en el navegador, descarga en ZIP.',
-    updated_at: '2026-11-09T17:21:37Z',
-  },
-  {
-    name: 'mis-paginas',
-    description: 'Índice de los sitios publicados en GitHub Pages',
-    updated_at: '2026-10-13T14:40:56Z',
-  },
-  {
-    name: 'nuevo-reproductor-de-musica',
-    description: null,
-    updated_at: '2026-11-17T14:31:18Z',
-  },
-  {
-    name: 'reproductor-de-musica',
-    description: 'Reproductor web de música 100% local en el navegador, sin subir canciones a internet.',
-    updated_at: '2026-11-15T06:58:24Z',
-  },
-  {
-    name: 'send-anywhere-p2p',
-    description: 'Comparte archivos entre dispositivos con código de 6 dígitos, transferencia P2P',
-    updated_at: '2026-10-24T16:41:54Z',
-  },
-  {
-    name: 'ytmp3',
-    description: 'Descarga playlists de YouTube Music como MP3, en tu propia PC. Uso personal, local y de código abierto.',
-    updated_at: '2026-11-11T04:41:46Z',
-  },
+  { name: 'Metadata-WAV-Studio-by-SandovalJon', description: 'Edita metadatos, cambia portadas y convierte entre MP3 y WAV', created_at: '2026-09-19T16:04:12Z', updated_at: '2026-10-14T05:03:46Z' },
+  { name: 'Ruleta-by-SandovalJon', description: 'Ruleta de imágenes para sorteos y giros aleatorios', created_at: '2026-09-10T05:54:25Z', updated_at: '2026-10-13T14:55:01Z' },
+  { name: 'babylon-vs-three-js', description: null, created_at: '2026-12-16T17:23:46Z', updated_at: '2026-12-16T17:26:56Z' },
+  { name: 'enamora-a-desi', description: null, created_at: '2026-12-16T18:24:37Z', updated_at: '2026-12-17T04:39:49Z' },
+  { name: 'historia-usagi', description: null, created_at: '2026-12-17T18:00:44Z', updated_at: '2026-12-17T18:02:17Z' },
+  { name: 'marca-de-agua', description: 'Añade una marca de agua de texto a varias fotos a la vez: abajo a la derecha, 50% de opacidad. 100% local en el navegador, descarga en ZIP.', created_at: '2026-11-06T20:37:30Z', updated_at: '2026-11-11T02:45:43Z' },
+  { name: 'marca-de-agua-videos', description: 'Marca de agua de texto en varios videos a la vez: abajo a la derecha, 50% de opacidad. 100% local en el navegador, descarga en ZIP.', created_at: '2026-11-09T16:53:30Z', updated_at: '2026-11-09T17:21:37Z' },
+  { name: 'mazmorra-procedural', description: null, created_at: '2026-12-13T03:03:25Z', updated_at: '2026-12-13T03:35:18Z' },
+  { name: 'mis-paginas', description: 'Índice de los sitios publicados en GitHub Pages', created_at: '2026-10-12T16:34:15Z', updated_at: '2026-10-13T14:40:56Z' },
+  { name: 'neon-runner-3d', description: null, created_at: '2026-12-17T05:38:28Z', updated_at: '2026-12-17T05:45:45Z' },
+  { name: 'nuevo-reproductor-de-musica', description: null, created_at: '2026-11-17T14:29:45Z', updated_at: '2026-11-17T14:31:18Z' },
+  { name: 'send-anywhere-p2p', description: 'Comparte archivos entre dispositivos con código de 6 dígitos, transferencia P2P', created_at: '2026-10-12T14:47:48Z', updated_at: '2026-10-24T16:41:54Z' },
+  { name: 'un-dia-con-dise', description: null, created_at: '2026-12-17T04:57:34Z', updated_at: '2026-12-17T04:58:16Z' },
+  { name: 'usagi-luna-rota', description: null, created_at: '2026-12-17T18:02:17Z', updated_at: '2026-12-17T18:03:17Z' },
+  { name: 'ytmp3', description: 'Descarga playlists de YouTube Music como MP3, en tu propia PC. Uso personal, local y de código abierto.', created_at: '2026-11-06T17:09:56Z', updated_at: '2026-11-11T04:41:46Z' },
 ];
 
 const $ = id => document.getElementById(id);
 let sites = [];
 let query = '';
+// Orden elegido por el usuario (se recuerda entre visitas).
+let sortMode = 'updated-desc';
+try { sortMode = localStorage.getItem('mis-paginas-sort') || sortMode; } catch (e) {}
+
+const SORTERS = {
+  'updated-desc': (a, b) => new Date(b.updated_at) - new Date(a.updated_at),
+  'updated-asc': (a, b) => new Date(a.updated_at) - new Date(b.updated_at),
+  'created-desc': (a, b) => new Date(b.created_at || b.updated_at) - new Date(a.created_at || a.updated_at),
+  'created-asc': (a, b) => new Date(a.created_at || a.updated_at) - new Date(b.created_at || b.updated_at),
+  'name-asc': (a, b) => a.name.localeCompare(b.name),
+  'name-desc': (a, b) => b.name.localeCompare(a.name),
+};
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  try {
+    return new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch (e) { return '—'; }
+}
 
 function siteUrl(name) {
   return 'https://' + USERNAME.toLowerCase() + '.github.io/' + name + '/';
@@ -262,11 +266,11 @@ function daysSince(iso) {
 function render() {
   const grid = $('grid');
   const q = query.trim().toLowerCase();
-  const list = q
+  const list = (q
     ? sites.filter(s =>
         (s.name + ' ' + (TITLES[s.name] || '') + ' ' + (s.description || ''))
           .toLowerCase().includes(q))
-    : sites;
+    : sites.slice()).sort(SORTERS[sortMode] || SORTERS['updated-desc']);
 
   grid.innerHTML = '';
   if (!list.length) {
@@ -304,12 +308,18 @@ function render() {
     const p = document.createElement('p');
     p.textContent = s.description || 'Sin descripción';
 
+    const fechas = document.createElement('div');
+    fechas.className = 'url';
+    fechas.textContent = '📅 Creada: ' + fmtDate(s.created_at || s.updated_at) +
+      ' · 🕒 Actualizada: ' + fmtDate(s.updated_at);
+
     const u = document.createElement('div');
     u.className = 'url';
     u.textContent = url;
 
     a.appendChild(top);
     a.appendChild(p);
+    a.appendChild(fechas);
     a.appendChild(u);
     grid.appendChild(a);
   }
@@ -322,10 +332,10 @@ async function load() {
     const res = await fetch(API);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const repos = await res.json();
-    sites = repos.filter(r => r.has_pages).sort((a, b) => a.name.localeCompare(b.name));
+    sites = repos.filter(r => r.has_pages);
     $('status').textContent = sites.length + (sites.length === 1 ? ' sitio' : ' sitios') + ' · datos en vivo';
   } catch (err) {
-    sites = FALLBACK.slice().sort((a, b) => a.name.localeCompare(b.name));
+    sites = FALLBACK.slice();
     $('status').className = 'status err';
     $('status').textContent = 'No se pudo contactar con la API (' + err.message + '). Se muestra la copia local.';
   }
@@ -358,6 +368,12 @@ window.addEventListener('appinstalled', () => {
 
 $('filter').addEventListener('input', e => {
   query = e.target.value;
+  render();
+});
+$('sortSel').value = SORTERS[sortMode] ? sortMode : 'updated-desc';
+$('sortSel').addEventListener('change', e => {
+  sortMode = e.target.value;
+  try { localStorage.setItem('mis-paginas-sort', sortMode); } catch (err) {}
   render();
 });
 $('refreshBtn').addEventListener('click', load);
