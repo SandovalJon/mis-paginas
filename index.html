@@ -247,6 +247,42 @@ const SORTERS = {
   'name-desc': (a, b) => b.name.localeCompare(a.name),
 };
 
+// Versiones conocidas de cada página (verificadas el 2026-12-17).
+// Al cargar, se intenta leer la versión EN VIVO desde la propia
+// página (GAME_VERSION, APP_VERSION o la pastilla .ver-pill/.version)
+// y ese dato manda sobre esta tabla.
+const VERSIONS = {
+  'mazmorra-procedural': 'v2.17',
+  'nuevo-reproductor-de-musica': 'v4.95',
+  'ytmp3': 'v1.0.8',
+  'marca-de-agua': 'v1.5.1',
+  'send-anywhere-p2p': 'v1.9',
+};
+const liveVersions = {};
+
+async function fetchVersion(name) {
+  try {
+    const res = await fetch(siteUrl(name));
+    if (!res.ok) return;
+    const html = await res.text();
+    const pats = [
+      /GAME_VERSION\s*=\s*'([^']+)'/,
+      /APP_VERSION\s*=\s*'([^']+)'/,
+      /ver-pill[^>]*>(v[0-9][^<]*)</,
+      /class="version"[^>]*>(v[0-9][^<]*)</,
+    ];
+    for (const p of pats) {
+      const mm = html.match(p);
+      if (mm) {
+        let v = mm[1].trim();
+        if (!/^v/i.test(v)) v = 'v' + v;
+        if (liveVersions[name] !== v) { liveVersions[name] = v; render(); }
+        return;
+      }
+    }
+  } catch (e) { /* sin versión en vivo: manda la tabla */ }
+}
+
 function fmtDate(iso) {
   if (!iso) return '—';
   try {
@@ -295,6 +331,15 @@ function render() {
     pill.className = 'pill' + (days !== null && days > 180 ? ' stale' : '');
     pill.textContent = days === null ? 'Pages' : days === 0 ? 'hoy' : 'hace ' + days + ' d';
     top.appendChild(h);
+    const ver = liveVersions[s.name] || VERSIONS[s.name];
+    if (ver) {
+      const vpill = document.createElement('span');
+      vpill.className = 'pill';
+      vpill.style.background = '#2c4a2e';
+      vpill.style.color = '#b7f0bc';
+      vpill.textContent = ver;
+      top.appendChild(vpill);
+    }
     top.appendChild(pill);
 
     // Nombre tecnico del repositorio, para no perder la referencia tecnica
@@ -340,6 +385,8 @@ async function load() {
     $('status').textContent = 'No se pudo contactar con la API (' + err.message + '). Se muestra la copia local.';
   }
   render();
+  // Versiones en vivo, en segundo plano: cada una que llega repinta.
+  sites.forEach(s => fetchVersion(s.name));
 }
 
 // Instalación como app (PWA): registro del service worker y botón de instalar
