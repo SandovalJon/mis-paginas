@@ -1,6 +1,6 @@
 # MISPAGINAS — Custodia del Proyecto
 
-> Última actualización: 2026-10-12 · Versión del documento: v1
+> Última actualización: 2026-12-21 · Versión del documento: v2
 
 ## Mapa del documento
 
@@ -63,6 +63,7 @@ Lectura por defecto: `7. MEMORIA` y este mapa. Las secciones `1`–`5` se abren 
 5. jsdom no implementa `fetch`, así que la página no puede probarse sin inyectarlo — Causa raíz: sin `fetch` la carga falla y solo se ejercita el camino de respaldo, dando un falso positivo. · Fix: inyectar el `fetch` de Node en `beforeParse` para probar el camino real. · Verificación: la prueba con `fetch` real mostró `datos en vivo`, y la de `fetch` rechazado mostró la copia local: son los dos caminos probados por separado.
 6. La API pública de GitHub tiene un límite de 60 peticiones por hora y por IP — Causa raíz: sin token, la cuota es compartida por IP; un campus o una NAT con muchos usuarios puede agotarla. · Fix: copia local embebida como red de seguridad y aviso explícito en pantalla cuando se usa. · Verificación: camino de respaldo ejecutado con `fetch` rechazado.
 7. La URL de un sitio Pages solo es predecible si el repo no tiene dominio propio — Causa raíz: `https://<user>.github.io/<repo>/` se deduce del nombre, pero un `cname` configurado rompe esa regla. · Fix: la regla sirve mientras ningún repo tenga dominio propio, condición verificada contra la API de Pages. · Verificación: los 3 repos devuelven `cname: ninguno`.
+8. El `updated_at` de la API REST de GitHub NO se mueve con los pushes — Causa raíz: el 2026-12-21 Audio Studio se publicó dos veces y su `updated_at` siguió en 2026-10-14 (Ruleta y el propio mis-paginas igual: push del día, `updated_at` de octubre), así que ordenar por «modificadas recientes» con ese campo dejaba lo recién publicado casi al final. · Fix: ordenar y fechar por `pushed_at` (con reserva a `updated_at`), vía el ayudante `modOf`; la copia FALLBACK también trae `pushed_at`. · Verificación: con los datos en vivo de la API, el orden nuevo pone primero marea-3d y Audio Studio (pushes de minutos atrás); sintaxis del script verificada con `node --check`.
 
 ## 5b. LECCIONES (archivo)
 
@@ -103,6 +104,12 @@ Sin entradas archivadas todavía.
 - Ideas (no comprometidos): permitir elegir el usuario o escanear otros perfiles; marcar los sitios que devuelvan error al abrirse; exportar la lista a un archivo de marcadores.
 
 ## 8. VERSIONES
+
+- v2.1 | 2026-12-21 | Orden por modificación real (`pushed_at`) | código: (este cambio)
+  - Agente: [Dise]
+  - Qué cambió: el orden «Modificadas: recientes primero» (y su inverso) ahora usa `pushed_at` con reserva a `updated_at` (nuevo ayudante `modOf`), porque el `updated_at` de la API no se actualiza con los pushes y lo recién publicado aparecía casi al final; la tarjeta muestra esa misma fecha como «Modificada» y la pastilla de antigüedad usa la misma fuente. El selector renombra sus opciones a «Modificadas». La copia FALLBACK se regeneró desde la API con `pushed_at` en las 22 entradas y el repo nuevo `marea-3d` (con su título legible «Marea 3D»; su Pages aún no resolvía al capturar, título por verificar cuando viva). Tabla VERSIONS: Audio Studio v3.2.0 y esta página v2.1. `APP_VERSION` v2.1; caché del SW a `mis-paginas-v6`. Este documento pasa a v2 (lección 8 nueva).
+  - Verificación: `node --check` del script sin errores; el orden calculado con los datos en vivo de la API pone primero los pushes reales más recientes (marea-3d, Audio Studio, Ruleta, mis-paginas); tras publicar, el .io sirve el código nuevo.
+  - Pendientes: confirmar el título en vivo de `marea-3d` cuando su Pages responda.
 
 - v1 | 2026-10-12 | Publicación del índice de páginas | código: 64b6d98
   - Agente: [opencode-1]
