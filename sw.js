@@ -2,7 +2,7 @@
 // abra rápido y funcione sin conexión con la última copia vista.
 // Los datos de la lista siempre vienen en vivo de la API de GitHub:
 // las peticiones a otros dominios no se tocan.
-const CACHE = 'mis-paginas-v3';
+const CACHE = 'mis-paginas-v4';
 const SHELL = [
   './',
   'index.html',
