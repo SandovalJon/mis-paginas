@@ -265,7 +265,7 @@ function detail(p) {
     p.title,
     `<div class="big">${cover(p, false)}</div><p>${esc(p.desc)}</p><p>${p.version ? esc(p.version) + " · " : ""}${p.g.join(" · ")} · Creado el ${date(p.created_at)} · Actualizado el ${date(p.pushed_at)}</p>${
       p.name === selfName
-        ? `<p class="selfNote">${icon("location-dot")} Ya estás en esta página.</p>`
+        ? `<p class="selfNote">${icon("location-dot")} No se puede abrir desde aquí: esta ficha es la propia Mis Páginas, la página en la que ya estás.</p>`
         : `<div class="share"><canvas aria-label="Código QR del proyecto"></canvas><div>${link(p, "Abrir proyecto ↗")}${button("copy", "link", "Copiar enlace", p.name, false, true)}<a target="_blank" rel="noopener" href="https://github.com/SandovalJon/${p.name}">Ver repositorio ↗</a></div></div>`
     }`,
   );
@@ -277,7 +277,7 @@ function detail(p) {
 function settings() {
   dialog(
     "Personalizar",
-    `<p>Tema</p><div class="row">${["dark", "light", "auto"].map((k, i) => button("theme", ["moon", "sun", "desktop"][i], ["Oscuro", "Claro", "Sistema"][i], k, pref.theme === k, true)).join("")}</div><p>Color de acento</p><input aria-label="Color de acento" type="color" id="color" value="${pref.color}"> ${button("default", "rotate-left", "Restablecer color", "", false, true)}<p>Los favoritos, el historial y las estadísticas se guardan en este navegador.</p>${button("clear", "trash", "Borrar historial y estadísticas", "", false, true)}${button("install", "download", "Instalar app", "", false, true)}<p>Mis páginas · v3.1</p>`,
+    `<p>Tema</p><div class="row">${["dark", "light", "auto"].map((k, i) => button("theme", ["moon", "sun", "desktop"][i], ["Oscuro", "Claro", "Sistema"][i], k, pref.theme === k, true)).join("")}</div><p>Color de acento</p><input aria-label="Color de acento" type="color" id="color" value="${pref.color}"> ${button("default", "rotate-left", "Restablecer color", "", false, true)}<p>Los favoritos, el historial y las estadísticas se guardan en este navegador.</p>${button("clear", "trash", "Borrar historial y estadísticas", "", false, true)}${button("install", "download", "Instalar app", "", false, true)}<p>Mis páginas · v3.2</p>`,
   );
 }
 function stats() {
