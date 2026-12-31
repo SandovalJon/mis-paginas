@@ -1,0 +1,133 @@
+{
+  "exclude": [
+    "mis-paginas"
+  ],
+  "show": [
+    "sala-blanca"
+  ],
+  "featured": [
+    "marea-3d",
+    "esmeralda",
+    "sala-blanca",
+    "dise-3d"
+  ],
+  "projects": {
+    "sala-blanca": {
+      "title": "La sala blanca",
+      "categories": [
+        "3D",
+        "Experimentos"
+      ],
+      "description": "Una sala 3D en primera persona con piscina, canicas y música. Se entra con cuenta autorizada.",
+      "icon": "door-open",
+      "cover": "portadas/sala-blanca.jpg"
+    },
+    "marea-3d": {
+      "title": "Marea 3D",
+      "categories": [
+        "3D",
+        "Experimentos"
+      ],
+      "description": "Arrastra la luna y observa cómo el océano responde a cada movimiento.",
+      "icon": "water"
+    },
+    "hora-muerta": {
+      "title": "Hora Muerta",
+      "categories": [
+        "Juegos"
+      ],
+      "description": "Sobrevive a las hordas de zombis hasta el amanecer.",
+      "icon": "skull"
+    },
+    "dise-3d": {
+      "title": "Dise 3D",
+      "categories": [
+        "3D"
+      ],
+      "description": "Explora el modelo de Dise en un visor interactivo.",
+      "icon": "cube"
+    },
+    "cortador-de-videos": {
+      "title": "Cortador de vídeos",
+      "categories": [
+        "Herramientas"
+      ],
+      "description": "Selecciona y recorta fragmentos de vídeo desde el navegador.",
+      "icon": "scissors"
+    },
+    "ondario-daw": {
+      "title": "Ondario DAW",
+      "categories": [
+        "Audio",
+        "Herramientas"
+      ],
+      "description": "Estudio de producción musical en el navegador.",
+      "icon": "sliders"
+    },
+    "ytmp3": {
+      "title": "YTMusic → MP3",
+      "categories": [
+        "Audio",
+        "Herramientas"
+      ],
+      "icon": "headphones"
+    },
+    "esmeralda": {
+      "title": "Dise y Desi",
+      "categories": [
+        "3D"
+      ],
+      "description": "Visor de personajes con expresiones y movimientos.",
+      "icon": "wand-magic-sparkles"
+    },
+    "Metadata-WAV-Studio-by-SandovalJon": {
+      "title": "Audio Studio",
+      "categories": [
+        "Audio",
+        "Herramientas"
+      ],
+      "icon": "music"
+    },
+    "babylon-vs-three-js": {
+      "title": "Babylon vs Three.js",
+      "categories": [
+        "Experimentos",
+        "3D"
+      ],
+      "icon": "code"
+    },
+    "nuevo-reproductor-de-musica": {
+      "title": "Sonando",
+      "categories": [
+        "Audio"
+      ],
+      "icon": "headphones",
+      "description": "Reproduce y organiza tu música desde el navegador."
+    },
+    "jade": {
+      "title": "Jade",
+      "categories": [
+        "3D",
+        "Experimentos"
+      ],
+      "description": "Visor 3D de Jade.",
+      "icon": "gem"
+    },
+    "generador-de-series": {
+      "title": "Generador de series",
+      "categories": [
+        "Herramientas"
+      ],
+      "description": "Generador de números de serie infinitos con formato 00009-2104910780a.",
+      "icon": "hashtag"
+    },
+    "ruleta-de-persos": {
+      "title": "Ruleta de persos",
+      "categories": [
+        "Herramientas"
+      ],
+      "description": "Ruleta de persos de Sando: de 5 en 5, sin repetir.",
+      "icon": "rotate"
+    }
+  }
+}
