@@ -1,10 +1,12 @@
 {
   "exclude": [
     "mis-paginas",
-    "sala-blanca",
     "jade",
     "generador-de-series",
     "ruleta-de-persos"
+  ],
+  "show": [
+    "sala-blanca"
   ],
   "featured": [
     "pelagia",
@@ -13,6 +15,16 @@
     "archipielago-procedural"
   ],
   "projects": {
+    "sala-blanca": {
+      "title": "La sala blanca",
+      "categories": [
+        "3D",
+        "Experimentos"
+      ],
+      "description": "Una sala 3D en primera persona con piscina, canicas y música. Se entra con cuenta autorizada.",
+      "icon": "door-open",
+      "cover": "portadas/sala-blanca.jpg"
+    },
     "marea-3d": {
       "title": "Marea 3D",
       "categories": [

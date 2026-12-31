@@ -236,6 +236,15 @@
     "cover": true
   },
   {
+    "name": "sala-blanca",
+    "description": "Página privada",
+    "created_at": "2026-12-27T01:15:10Z",
+    "pushed_at": "2026-12-31T04:38:55Z",
+    "status": 200,
+    "title": "La sala blanca",
+    "cover": false
+  },
+  {
     "name": "sandovaljon-x-desi",
     "description": null,
     "created_at": "2026-12-22T18:17:03Z",

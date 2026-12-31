@@ -108,8 +108,9 @@ function data(rows) {
     .filter(
       (p) =>
         !cfg.exclude.includes(p.name) &&
-        !base.some((x) => x.name === p.name && x.hidden) &&
-        !/privad[ao]/i.test(p.description || ""),
+        (cfg.show?.includes(p.name) ||
+          (!base.some((x) => x.name === p.name && x.hidden) &&
+            !/privad[ao]/i.test(p.description || ""))),
     )
     .map((p) => {
       const c = cfg.projects[p.name] || {},
@@ -475,7 +476,7 @@ async function refresh(manual = false) {
           has_pages &&
           !secret &&
           !cfg.exclude.includes(name) &&
-          !/privad[ao]/i.test(description || "")
+          (cfg.show?.includes(name) || !/privad[ao]/i.test(description || ""))
         )
           rows.push({ name, description, created_at, pushed_at });
       if (page.length < 100) break;

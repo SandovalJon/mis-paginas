@@ -9,6 +9,7 @@ Sitio estático para GitHub Pages. Para probarlo desde la raíz del repositorio 
 Edita `config.json` y conserva los nombres exactos de los repositorios.
 
 - `exclude` oculta los repositorios indicados. Incluye aquí cualquier proyecto que no deba aparecer. La lista es pública. El acceso debe protegerse en cada proyecto.
+- `show` muestra un proyecto aunque su descripción diga que es privado o pida iniciar sesión. No se captura: necesita `cover` manual, en `portadas/`.
 - `featured` define el orden del carrusel.
 - `projects` permite asignar un título, una descripción, varias categorías, un icono de Font Awesome Solid y una portada opcional mediante `cover`. Para portadas manuales usa una ruta propia fuera de `covers/`.
 - Las categorías admitidas son Juegos, 3D, Herramientas, Audio, Historias y Experimentos.

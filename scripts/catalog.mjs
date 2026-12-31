@@ -22,7 +22,7 @@ for (let page = 1; ; page++) {
       !secret &&
       has_pages &&
       !config.exclude.includes(name) &&
-      !/privad[ao]/i.test(description || "")
+      (config.show?.includes(name) || !/privad[ao]/i.test(description || ""))
     )
       list.push({ name, description, created_at, pushed_at });
   }
@@ -58,6 +58,11 @@ async function worker() {
           /(?:GAME_VERSION|APP_VERSION)\s*=\s*['"]v?([0-9.]+)|class="version"[^>]*>v?([0-9.]+)/i,
         );
         if (version) item.version = "v" + (version[1] || version[2]);
+        if (config.show?.includes(name)) {
+          // Pide cuenta y se muestra a propósito: portada manual, sin captura
+          item.title = (await page.title()).slice(0, 120);
+          continue;
+        }
         if (
           /acceso privado|continuar con google|entrar con google|visor 3d . privado/i.test(
             await page.locator("body").innerText(),
