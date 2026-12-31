@@ -16,6 +16,7 @@ const icon = (i) =>
   '<i aria-hidden="true" class="fa-solid fa-' + esc(i) + '"></i>';
 const url = (n) =>
   "https://sandovaljon.github.io/" + encodeURIComponent(n) + "/";
+const selfName = location.pathname.split("/").filter(Boolean)[0] || "";
 function button(action, i, label, id = "", active = false, show = false) {
   return `<button data-do="${action}" data-id="${esc(id)}" title="${esc(label)}" aria-label="${esc(label)}" class="${active ? "on" : ""}">${icon(i)}${show ? esc(label) : ""}</button>`;
 }
@@ -143,7 +144,9 @@ function cover(p, lazy = true) {
     : icon(p.ico);
 }
 function link(p, label) {
-  return `<a data-visit="${p.name}" href="${url(p.name)}" target="_blank" rel="noopener">${label}</a>`;
+  return p.name === selfName
+    ? `<span class="selfLink" aria-disabled="true">${label}</span>`
+    : `<a data-visit="${p.name}" href="${url(p.name)}" target="_blank" rel="noopener">${label}</a>`;
 }
 function hero() {
   if (!cfg) return;
@@ -260,16 +263,21 @@ function dialog(title, body) {
 function detail(p) {
   dialog(
     p.title,
-    `<div class="big">${cover(p, false)}</div><p>${esc(p.desc)}</p><p>${p.version ? esc(p.version) + " · " : ""}${p.g.join(" · ")} · Creado el ${date(p.created_at)} · Actualizado el ${date(p.pushed_at)}</p><div class="share"><canvas aria-label="Código QR del proyecto"></canvas><div>${link(p, "Abrir proyecto ↗")}${button("copy", "link", "Copiar enlace", p.name, false, true)}<a target="_blank" rel="noopener" href="https://github.com/SandovalJon/${p.name}">Ver repositorio ↗</a></div></div>`,
+    `<div class="big">${cover(p, false)}</div><p>${esc(p.desc)}</p><p>${p.version ? esc(p.version) + " · " : ""}${p.g.join(" · ")} · Creado el ${date(p.created_at)} · Actualizado el ${date(p.pushed_at)}</p>${
+      p.name === selfName
+        ? `<p class="selfNote">${icon("location-dot")} Ya estás en esta página.</p>`
+        : `<div class="share"><canvas aria-label="Código QR del proyecto"></canvas><div>${link(p, "Abrir proyecto ↗")}${button("copy", "link", "Copiar enlace", p.name, false, true)}<a target="_blank" rel="noopener" href="https://github.com/SandovalJon/${p.name}">Ver repositorio ↗</a></div></div>`
+    }`,
   );
-  QRCode.toCanvas($("modal").querySelector("canvas"), url(p.name), {
-    width: 144,
-  });
+  if (p.name !== selfName)
+    QRCode.toCanvas($("modal").querySelector("canvas"), url(p.name), {
+      width: 144,
+    });
 }
 function settings() {
   dialog(
     "Personalizar",
-    `<p>Tema</p><div class="row">${["dark", "light", "auto"].map((k, i) => button("theme", ["moon", "sun", "desktop"][i], ["Oscuro", "Claro", "Sistema"][i], k, pref.theme === k, true)).join("")}</div><p>Color de acento</p><input aria-label="Color de acento" type="color" id="color" value="${pref.color}"> ${button("default", "rotate-left", "Restablecer color", "", false, true)}<p>Los favoritos, el historial y las estadísticas se guardan en este navegador.</p>${button("clear", "trash", "Borrar historial y estadísticas", "", false, true)}${button("install", "download", "Instalar app", "", false, true)}<p>Mis páginas · v3.0</p>`,
+    `<p>Tema</p><div class="row">${["dark", "light", "auto"].map((k, i) => button("theme", ["moon", "sun", "desktop"][i], ["Oscuro", "Claro", "Sistema"][i], k, pref.theme === k, true)).join("")}</div><p>Color de acento</p><input aria-label="Color de acento" type="color" id="color" value="${pref.color}"> ${button("default", "rotate-left", "Restablecer color", "", false, true)}<p>Los favoritos, el historial y las estadísticas se guardan en este navegador.</p>${button("clear", "trash", "Borrar historial y estadísticas", "", false, true)}${button("install", "download", "Instalar app", "", false, true)}<p>Mis páginas · v3.1</p>`,
   );
 }
 function stats() {
@@ -390,10 +398,11 @@ document.addEventListener("click", async (e) => {
     case "refresh":
       return refresh(true);
     case "random":
-      if (!filtered.length)
+      const pool = filtered.filter((p) => p.name !== selfName);
+      if (!pool.length)
         return notice("No hay proyectos en esta selección.");
       {
-        const p = filtered[Math.floor(Math.random() * filtered.length)];
+        const p = pool[Math.floor(Math.random() * pool.length)];
         const a = document.createElement("a");
         a.href = url(p.name);
         a.dataset.visit = p.name;
