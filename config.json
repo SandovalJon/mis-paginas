@@ -1,7 +1,5 @@
 {
-  "exclude": [
-    "mis-paginas"
-  ],
+  "exclude": [],
   "show": [
     "sala-blanca"
   ],
@@ -128,6 +126,14 @@
       ],
       "description": "Ruleta de persos de Sando: de 5 en 5, sin repetir.",
       "icon": "rotate"
+    },
+    "mis-paginas": {
+      "title": "Mis Páginas",
+      "categories": [
+        "Herramientas"
+      ],
+      "description": "Índice de los sitios publicados en GitHub Pages.",
+      "icon": "list"
     }
   }
 }
