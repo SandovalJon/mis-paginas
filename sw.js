@@ -1,45 +1,62 @@
-// Service worker de «Mis páginas»: guarda la carcasa de la app para que
-// abra rápido y funcione sin conexión con la última copia vista.
-// Los datos de la lista siempre vienen en vivo de la API de GitHub:
-// las peticiones a otros dominios no se tocan.
-const CACHE = 'mis-paginas-v6';
-const SHELL = [
-  './',
-  'index.html',
-  'manifest.webmanifest',
-  'icon-192.png',
-  'icon-512.png',
-  'icon-maskable-512.png',
-  'apple-touch-icon.png'
+const CACHE = "mis-paginas-v3.0-1";
+const shell = [
+  "./",
+  "index.html",
+  "config.json",
+  "catalog.json",
+  "style.css",
+  "app.js",
+  "qr.js",
+  "css/all.min.css",
+  "webfonts/fa-solid-900.woff2",
+  "manifest.webmanifest",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "apple-touch-icon.png",
 ];
-
-self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then(c => c.addAll(SHELL))
-      .then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  // Red primero (la página siempre fresca en línea); la caché es el respaldo sin conexión.
+self.addEventListener("install", (event) =>
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      await cache.addAll(
+        shell.map((path) => new Request(path, { cache: "reload" })),
+      );
+      await self.skipWaiting();
+    })(),
+  ),
+);
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    (async () => {
+      for (const key of await caches.keys())
+        if (key.startsWith("mis-paginas-") && key !== CACHE)
+          await caches.delete(key);
+      await self.clients.claim();
+    })(),
+  ),
+);
+self.addEventListener("fetch", (e) => {
+  if (
+    !e.request.url.startsWith(self.registration.scope) ||
+    e.request.method !== "GET"
+  )
+    return;
   e.respondWith(
-    fetch(e.request)
-      .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
-        return res;
-      })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }))
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const saved = await cache.match(e.request, { ignoreSearch: true });
+      try {
+        const r = await fetch(e.request, { signal: AbortSignal.timeout(5000) });
+        if (r.ok) await cache.put(e.request, r.clone());
+        return r.ok ? r : saved || r;
+      } catch {
+        return (
+          saved ||
+          (e.request.mode === "navigate" && (await cache.match("./"))) ||
+          Response.error()
+        );
+      }
+    })(),
   );
 });

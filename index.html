@@ -1,537 +1,74 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mis páginas</title>
-<meta name="description" content="Índice de los sitios publicados en GitHub Pages">
-<meta property="og:title" content="Mis páginas">
-<meta property="og:description" content="Índice de los sitios publicados en GitHub Pages">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://sandovaljon.github.io/mis-paginas/">
-<meta property="og:image" content="https://sandovaljon.github.io/mis-paginas/icon-512.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f1117">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mis páginas">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>
-  :root {
-    --bg: #0f1117;
-    --card: #1a1d27;
-    --border: #2a2e3d;
-    --text: #e6e8ee;
-    --muted: #9aa1b5;
-    --accent: #6c8cff;
-    --accent2: #b06cff;
-    --ok: #35d07f;
-    --warn: #ffb648;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    min-height: 100vh;
-    padding: 40px 24px 60px;
-  }
-  .wrap { max-width: 860px; margin: 0 auto; }
-  header { margin-bottom: 28px; }
-  h1 {
-    font-size: 1.9rem;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  header p { color: var(--muted); margin-top: 8px; font-size: .95rem; }
-  .toolbar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-  }
-  .input {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 11px 14px;
-    color: var(--text);
-    font-size: .95rem;
-  }
-  #filter { flex: 1 1 220px; min-width: 0; }
-  #sortSel { flex: 0 1 250px; min-width: 0; }
-  .input:focus { outline: none; border-color: var(--accent); }
-  .input:focus-visible, .btn:focus-visible, .card:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-  .btn {
-    padding: 11px 16px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    font-size: .9rem;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-block;
-  }
-  .btn:hover { border-color: var(--accent); }
-  .btn.primary {
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    border: none;
-    color: #fff;
-    font-weight: 600;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 16px;
-  }
-  .card {
-    display: block;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 18px;
-    text-decoration: none;
-    color: inherit;
-    transition: transform .15s, border-color .15s;
-  }
-  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
-  .card .top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-  }
-  .card h2 { font-size: 1.02rem; word-break: break-word; }
-  .card .repo {
-    font-size: .7rem;
-    color: var(--muted);
-    font-family: ui-monospace, Consolas, monospace;
-    margin-top: -4px;
-    margin-bottom: 6px;
-    word-break: break-all;
-  }
-  .card p { color: var(--muted); font-size: .85rem; line-height: 1.45; min-height: 2.5em; }
-  .card .url {
-    margin-top: 12px;
-    font-size: .74rem;
-    color: var(--accent);
-    word-break: break-all;
-    font-family: ui-monospace, Consolas, monospace;
-  }
-  .card .fechas { color: var(--muted); }
-  .pill {
-    font-size: .66rem;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: rgba(53,208,127,.15);
-    color: var(--ok);
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    white-space: nowrap;
-  }
-  .pill.stale { background: rgba(255,182,72,.15); color: var(--warn); }
-  .pill.ver { background: #2c4a2e; color: #b7f0bc; }
-  .status { color: var(--muted); font-size: .88rem; margin-bottom: 16px; }
-  .status.err { color: var(--warn); }
-  .skel {
-    border-radius: 13px;
-    border: 1px solid var(--border);
-    background: linear-gradient(100deg, var(--card) 40%, #222634 50%, var(--card) 60%);
-    background-size: 200% 100%;
-    animation: shimmer 1.2s infinite;
-    min-height: 132px;
-  }
-  @keyframes shimmer { to { background-position: -200% 0; } }
-  .note {
-    margin-top: 26px;
-    font-size: .78rem;
-    color: var(--muted);
-    line-height: 1.55;
-    border-left: 3px solid var(--border);
-    padding-left: 12px;
-  }
-  code {
-    font-family: ui-monospace, Consolas, monospace;
-    background: #12141c;
-    padding: 2px 6px;
-    border-radius: 5px;
-    font-size: .95em;
-  }
-  @media (max-width: 560px) {
-    body { padding: 26px 16px 40px; }
-    h1 { font-size: 1.5rem; }
-    #filter { flex: 1 1 100%; }
-    #sortSel { flex: 1 1 100%; }
-    .btn { flex: 1 1 auto; text-align: center; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .card { transition: none; }
-    .card:hover { transform: none; }
-    .skel { animation: none; }
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <h1>Mis páginas</h1>
-    <p>Índice de los sitios publicados en GitHub Pages · v2.0</p>
-  </header>
-
-  <div class="toolbar">
-    <input class="input" id="filter" type="search" placeholder="Filtrar por título, repo o descripción… ( / )" autocomplete="off" aria-label="Filtrar sitios">
-    <select class="input" id="sortSel" aria-label="Ordenar la lista">
-      <option value="updated-desc">🕒 Modificadas: recientes primero</option>
-      <option value="updated-asc">🕒 Modificadas: antiguas primero</option>
-      <option value="created-desc">📅 Creadas: recientes primero</option>
-      <option value="created-asc">📅 Creadas: antiguas primero</option>
-      <option value="name-asc">🔤 Nombre: A–Z</option>
-      <option value="name-desc">🔤 Nombre: Z–A</option>
-    </select>
-    <button class="btn" id="refreshBtn">↻ Actualizar</button>
-    <button class="btn" id="installBtn" hidden>📲 Instalar app</button>
-    <a class="btn primary" id="repoLink" href="#" target="_blank" rel="noopener">Ver repos</a>
-  </div>
-
-  <div class="status" id="status" role="status" aria-live="polite">Cargando…</div>
-
-  <div class="grid" id="grid"></div>
-
-  <p class="note">
-    La lista se lee de la API pública de GitHub, así que se actualiza sola en cuanto publicas un sitio nuevo.
-    Si la API no responde (por ejemplo, si agotas las 60 peticiones por hora sin cuenta), se muestra la copia local.
-    Solo aparecen los repositorios públicos con GitHub Pages activo.
-  </p>
-</div>
-
-<script>
-const APP_VERSION = 'v2.6';
-const USERNAME = 'SandovalJon';
-const API = 'https://api.github.com/users/' + USERNAME + '/repos?per_page=100&sort=updated';
-const REPO_URL = 'https://github.com/' + USERNAME;
-
-// Título legible de cada sitio, tal como aparece en su propia pagina.
-// Verificado leyendo el <title> de cada sitio publicado (2026-12-21).
-const TITLES = {
-  'Metadata-WAV-Studio-by-SandovalJon': 'Audio Studio',
-  'Ruleta-by-SandovalJon': 'Ruleta de Imágenes',
-  'archipielago-procedural': 'Archipiélago procedural',
-  'babylon-vs-three-js': 'Babylon vs Three.js',
-  'dise-salto-neon': 'Dise: Salto Neón',
-  'enamora-a-desi': 'Enamora a Desi',
-  'esmeralda': 'Esmeralda · Estudio',
-  'esmeralda-opus': 'Personaje 3D',
-  'historia-usagi': 'Una tarde con Usagi',
-  'marea-3d': 'Marea 3D',
-  'mazmorra-procedural': 'Mazmorra Procedural',
-  'mis-paginas': 'Mis páginas',
-  'neon-runner-3d': 'Neon Runner 3D',
-  'nuevo-reproductor-de-musica': 'Sonando',
-  'opus-5-6': 'Lo que sabe hacer Claude Opus 5.6',
-  'polvo-rojo': 'Polvo Rojo · Duelo en el cañón',
-  'un-dia-con-dise': 'Un día con Dise',
-  'usagi-luna-rota': 'Usagi · La noche de la luna rota',
-  'ytmp3': 'YTMusic → MP3',
-};
-
-// Descripciones de respaldo para los repos que no traen descripción
-// en GitHub: se usan solo cuando la API devuelve null.
-const DESCRIPTIONS = {
-  'dise-salto-neon': 'Juego web de Dise: salta entre plataformas de neón y llega lo más alto que puedas',
-  'enamora-a-desi': 'Juego web para enamorar a Desi',
-  'historia-usagi': 'Historia interactiva: una tarde con Usagi',
-  'nuevo-reproductor-de-musica': 'Sonando: reproductor de música web',
-  'usagi-luna-rota': 'Historia interactiva de Usagi: la noche de la luna rota',
-};
-
-// Copia local de respaldo: se usa si la API no responde.
-// Fecha de captura: 2026-12-21 (verificada con la API pública).
-// Cada entrada trae pushed_at: es la fecha que manda en el orden por modificación.
-const FALLBACK = [
-  { name: 'marea-3d', description: 'Mundo 3D donde arrastras la luna y el mar te sigue. Un solo HTML, todo por código.', created_at: '2026-12-22T02:21:23Z', updated_at: '2026-12-22T02:21:32Z', pushed_at: '2026-12-22T02:21:28Z' },
-  { name: 'Metadata-WAV-Studio-by-SandovalJon', description: 'Edita metadatos, cambia portadas y convierte entre MP3 y WAV', created_at: '2026-09-19T16:04:12Z', updated_at: '2026-10-14T05:03:46Z', pushed_at: '2026-12-22T02:18:25Z' },
-  { name: 'Ruleta-by-SandovalJon', description: 'Ruleta de imágenes para sorteos y giros aleatorios', created_at: '2026-09-10T05:54:25Z', updated_at: '2026-10-13T14:55:01Z', pushed_at: '2026-12-22T02:18:17Z' },
-  { name: 'mis-paginas', description: 'Índice de los sitios publicados en GitHub Pages', created_at: '2026-10-12T16:34:15Z', updated_at: '2026-10-13T14:40:56Z', pushed_at: '2026-12-22T02:11:03Z' },
-  { name: 'esmeralda-opus', description: 'Personaje 3D animado con visor interactivo', created_at: '2026-12-22T01:12:08Z', updated_at: '2026-12-22T01:12:24Z', pushed_at: '2026-12-22T01:47:43Z' },
-  { name: 'esmeralda', description: 'Esmeralda V20 · Modelo 3D con cuero texturizado, bordados, doce movimientos y poses favoritas', created_at: '2026-12-21T04:32:22Z', updated_at: '2026-12-22T01:44:34Z', pushed_at: '2026-12-22T01:44:21Z' },
-  { name: 'opus-5-6', description: 'Demo interactiva escrita por Claude Opus 5.6', created_at: '2026-12-22T01:11:58Z', updated_at: '2026-12-22T01:12:12Z', pushed_at: '2026-12-22T01:12:08Z' },
-  { name: 'archipielago-procedural', description: 'Escena 3D procedural en el navegador: islas, mar, barcos, aves y tormentas generados por código con three.js', created_at: '2026-12-21T19:53:50Z', updated_at: '2026-12-21T19:55:36Z', pushed_at: '2026-12-21T22:40:03Z' },
-  { name: 'polvo-rojo', description: 'Polvo Rojo · Duelo táctico 3D por turnos contra la CPU', created_at: '2026-12-21T02:56:59Z', updated_at: '2026-12-21T02:57:13Z', pushed_at: '2026-12-21T02:57:10Z' },
-  { name: 'mazmorra-procedural', description: 'Mazmorra Procedural — roguelike para navegador: cada partida genera su mazmorra. Hecho por Dise y Desi para Sando.', created_at: '2026-12-13T03:03:25Z', updated_at: '2026-12-13T03:35:18Z', pushed_at: '2026-12-18T23:39:01Z' },
-  { name: 'dise-salto-neon', description: null, created_at: '2026-12-18T05:08:46Z', updated_at: '2026-12-18T05:11:34Z', pushed_at: '2026-12-18T05:50:44Z' },
-  { name: 'usagi-luna-rota', description: null, created_at: '2026-12-17T18:02:17Z', updated_at: '2026-12-17T18:03:17Z', pushed_at: '2026-12-17T18:04:01Z' },
-  { name: 'historia-usagi', description: null, created_at: '2026-12-17T18:00:44Z', updated_at: '2026-12-17T18:02:17Z', pushed_at: '2026-12-17T18:02:52Z' },
-  { name: 'neon-runner-3d', description: 'Runner 3D infinito con Babylon.js', created_at: '2026-12-17T05:38:28Z', updated_at: '2026-12-17T05:45:45Z', pushed_at: '2026-12-17T05:58:26Z' },
-  { name: 'un-dia-con-dise', description: 'Un día con Dise — historia interactiva', created_at: '2026-12-17T04:57:34Z', updated_at: '2026-12-17T04:58:16Z', pushed_at: '2026-12-17T04:58:11Z' },
-  { name: 'enamora-a-desi', description: null, created_at: '2026-12-16T18:24:37Z', updated_at: '2026-12-17T04:39:49Z', pushed_at: '2026-12-17T04:40:14Z' },
-  { name: 'babylon-vs-three-js', description: 'Página comparativa Babylon.js vs Three.js', created_at: '2026-12-16T17:23:46Z', updated_at: '2026-12-16T17:26:56Z', pushed_at: '2026-12-17T04:36:51Z' },
-  { name: 'nuevo-reproductor-de-musica', description: null, created_at: '2026-11-17T14:29:45Z', updated_at: '2026-11-17T14:31:18Z', pushed_at: '2026-12-12T21:41:17Z' },
-  { name: 'ytmp3', description: 'Descarga playlists de YouTube Music como MP3, en tu propia PC. Uso personal, local y de código abierto.', created_at: '2026-11-06T17:09:56Z', updated_at: '2026-11-11T04:41:46Z', pushed_at: '2026-12-05T19:19:55Z' },
-];
-
-const $ = id => document.getElementById(id);
-let sites = [];
-let query = '';
-// Orden elegido por el usuario (se recuerda entre visitas).
-let sortMode = 'updated-desc';
-try { sortMode = localStorage.getItem('mis-paginas-sort') || sortMode; } catch (e) {}
-
-// Fecha de modificación real de un repo: su último push.
-// OJO: el updated_at de la API de GitHub NO se actualiza con los pushes
-// (Audio Studio seguía en octubre tras publicarse hoy); pushed_at sí.
-const modOf = s => s.pushed_at || s.updated_at;
-
-const SORTERS = {
-  'updated-desc': (a, b) => new Date(modOf(b)) - new Date(modOf(a)),
-  'updated-asc': (a, b) => new Date(modOf(a)) - new Date(modOf(b)),
-  'created-desc': (a, b) => new Date(b.created_at || b.updated_at) - new Date(a.created_at || a.updated_at),
-  'created-asc': (a, b) => new Date(a.created_at || a.updated_at) - new Date(b.created_at || b.updated_at),
-  'name-asc': (a, b) => (TITLES[a.name] || a.name).localeCompare(TITLES[b.name] || b.name),
-  'name-desc': (a, b) => (TITLES[b.name] || b.name).localeCompare(TITLES[a.name] || a.name),
-};
-
-// Versiones conocidas de cada página (verificadas el 2026-12-21).
-// Al cargar, se intenta leer la versión EN VIVO desde la propia
-// página (GAME_VERSION, APP_VERSION o la pastilla .ver-pill/.version)
-// y ese dato manda sobre esta tabla.
-const VERSIONS = {
-  'esmeralda': 'v20',
-  'mazmorra-procedural': 'v2.20',
-  'mis-paginas': 'v2.3',
-  'Metadata-WAV-Studio-by-SandovalJon': 'v3.2.0',
-  'nuevo-reproductor-de-musica': 'v4.95',
-  'ytmp3': 'v1.4.0',
-};
-const liveVersions = {};
-
-async function fetchVersion(name) {
-  try {
-    const res = await fetch(siteUrl(name));
-    if (!res.ok) return;
-    const html = await res.text();
-    const pats = [
-      /<title>Esmeralda · Estudio (\d+)<\/title>/i,
-      /GAME_VERSION\s*=\s*'([^']+)'/,
-      /APP_VERSION\s*=\s*'([^']+)'/,
-      /ver-pill[^>]*>(v[0-9][^<]*)</,
-      /class="version"[^>]*>(v[0-9][^<]*)</,
-    ];
-    for (const p of pats) {
-      const mm = html.match(p);
-      if (mm) {
-        let v = mm[1].trim();
-        if (!/^v/i.test(v)) v = 'v' + v;
-        if (liveVersions[name] !== v) { liveVersions[name] = v; render(); }
-        return;
-      }
-    }
-  } catch (e) { /* sin versión en vivo: manda la tabla */ }
-}
-
-// Lee las versiones en vivo con concurrencia limitada (de 3 en 3)
-// para no disparar todas las peticiones a la vez.
-async function fetchAllVersions(list) {
-  const queue = list.slice();
-  const workers = [];
-  for (let i = 0; i < 3; i++) {
-    workers.push((async () => {
-      while (queue.length) {
-        const s = queue.shift();
-        await fetchVersion(s.name);
-      }
-    })());
-  }
-  await Promise.all(workers);
-}
-
-function fmtDate(iso) {
-  if (!iso) return '—';
-  try {
-    return new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
-  } catch (e) { return '—'; }
-}
-
-function siteUrl(name) {
-  return 'https://' + USERNAME.toLowerCase() + '.github.io/' + name + '/';
-}
-
-function daysSince(iso) {
-  if (!iso) return null;
-  return Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
-}
-
-// Antigüedad legible en español: hoy, ayer, hace X días/semanas/meses/años.
-function relTime(iso) {
-  const d = daysSince(iso);
-  if (d === null) return 'Pages';
-  if (d <= 0) return 'hoy';
-  if (d === 1) return 'ayer';
-  if (d < 7) return 'hace ' + d + ' días';
-  if (d < 30) { const w = Math.floor(d / 7); return 'hace ' + w + (w === 1 ? ' semana' : ' semanas'); }
-  if (d < 365) { const m = Math.floor(d / 30); return 'hace ' + m + (m === 1 ? ' mes' : ' meses'); }
-  const y = Math.floor(d / 365); return 'hace ' + y + (y === 1 ? ' año' : ' años');
-}
-
-function descOf(s) {
-  return s.description || DESCRIPTIONS[s.name] || 'Sin descripción';
-}
-
-function render() {
-  const grid = $('grid');
-  const q = query.trim().toLowerCase();
-  const list = (q
-    ? sites.filter(s =>
-        (s.name + ' ' + (TITLES[s.name] || '') + ' ' + descOf(s))
-          .toLowerCase().includes(q))
-    : sites.slice()).sort(SORTERS[sortMode] || SORTERS['updated-desc']);
-
-  grid.innerHTML = '';
-  if (!list.length) {
-    grid.innerHTML = '<p class="status">Sin resultados para "' + query + '".</p>';
-    return;
-  }
-
-  for (const s of list) {
-    const url = siteUrl(s.name);
-    const days = daysSince(modOf(s));
-    const a = document.createElement('a');
-    a.className = 'card';
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-
-    const top = document.createElement('div');
-    top.className = 'top';
-    const h = document.createElement('h2');
-    h.textContent = TITLES[s.name] || s.name;
-    const pill = document.createElement('span');
-    pill.className = 'pill' + (days !== null && days > 180 ? ' stale' : '');
-    pill.textContent = relTime(modOf(s));
-    top.appendChild(h);
-    const ver = liveVersions[s.name] || VERSIONS[s.name];
-    if (ver) {
-      const vpill = document.createElement('span');
-      vpill.className = 'pill ver';
-      vpill.textContent = ver;
-      top.appendChild(vpill);
-    }
-    top.appendChild(pill);
-
-    // Nombre tecnico del repositorio, para no perder la referencia tecnica
-    if (TITLES[s.name] && TITLES[s.name] !== s.name) {
-      const repo = document.createElement('div');
-      repo.className = 'repo';
-      repo.textContent = s.name;
-      a.appendChild(repo);
-    }
-
-    const p = document.createElement('p');
-    p.textContent = descOf(s);
-
-    const fechas = document.createElement('div');
-    fechas.className = 'url fechas';
-    fechas.textContent = '📅 Creada: ' + fmtDate(s.created_at || s.updated_at) +
-      ' · 🕒 Modificada: ' + fmtDate(modOf(s));
-
-    const u = document.createElement('div');
-    u.className = 'url';
-    u.textContent = url;
-
-    a.appendChild(top);
-    a.appendChild(p);
-    a.appendChild(fechas);
-    a.appendChild(u);
-    grid.appendChild(a);
-  }
-}
-
-function showSkeleton() {
-  const grid = $('grid');
-  grid.innerHTML = '';
-  for (let i = 0; i < 6; i++) {
-    const d = document.createElement('div');
-    d.className = 'skel';
-    grid.appendChild(d);
-  }
-}
-
-async function load() {
-  $('status').className = 'status';
-  $('status').textContent = 'Cargando…';
-  showSkeleton();
-  try {
-    const res = await fetch(API);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const repos = await res.json();
-    sites = repos.filter(r => r.has_pages);
-    $('status').textContent = sites.length + (sites.length === 1 ? ' sitio' : ' sitios') + ' · datos en vivo';
-  } catch (err) {
-    sites = FALLBACK.slice();
-    $('status').className = 'status err';
-    $('status').textContent = 'No se pudo contactar con la API (' + err.message + '). Se muestra la copia local del 21 de diciembre.';
-  }
-  render();
-  // Versiones en vivo, en segundo plano y de 3 en 3: cada una que llega repinta.
-  fetchAllVersions(sites);
-}
-
-// Instalación como app (PWA): registro del service worker y botón de instalar
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  });
-}
-let deferredInstall = null;
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  deferredInstall = e;
-  $('installBtn').hidden = false;
-});
-$('installBtn').addEventListener('click', async () => {
-  if (!deferredInstall) return;
-  deferredInstall.prompt();
-  try { await deferredInstall.userChoice; } catch (err) {}
-  deferredInstall = null;
-  $('installBtn').hidden = true;
-});
-window.addEventListener('appinstalled', () => {
-  deferredInstall = null;
-  $('installBtn').hidden = true;
-});
-
-let filterTimer = null;
-$('filter').addEventListener('input', e => {
-  clearTimeout(filterTimer);
-  filterTimer = setTimeout(() => { query = e.target.value; render(); }, 120);
-});
-// Atajo: la tecla / enfoca el buscador.
-document.addEventListener('keydown', e => {
-  if (e.key === '/' && document.activeElement !== $('filter') &&
-      !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
-    e.preventDefault();
-    $('filter').focus();
-  }
-});
-$('sortSel').value = SORTERS[sortMode] ? sortMode : 'updated-desc';
-$('sortSel').addEventListener('change', e => {
-  sortMode = e.target.value;
-  try { localStorage.setItem('mis-paginas-sort', sortMode); } catch (err) {}
-  render();
-});
-$('refreshBtn').addEventListener('click', load);
-$('repoLink').href = REPO_URL;
-
-load();
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mis páginas · SandovalJon</title>
+    <meta name="theme-color" content="#10111a" />
+    <meta
+      name="description"
+      content="Explora los juegos, herramientas y experiencias interactivas de SandovalJon."
+    />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="qr.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="./"
+          ><img src="icon-192.png" width="38" height="38" alt="" />Sandoval<span
+            >Jon</span
+          ></a
+        >
+        <label class="search"
+          ><i class="fa-solid fa-magnifying-glass"></i
+          ><input
+            type="search"
+            id="search"
+            placeholder="Buscar proyectos…"
+            aria-label="Buscar proyectos"
+          /><kbd>/</kbd></label
+        >
+        <div id="tools"></div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="hero" aria-label="Destacados"></section>
+      <nav id="tabs" aria-label="Colecciones"></nav>
+      <div class="toolbar">
+        <h1 id="heading">Biblioteca</h1>
+        <span id="count" aria-live="polite"></span>
+        <div class="controls">
+          <select id="sort" aria-label="Ordenar por">
+            <option value="recent">Últimos cambios</option>
+            <option value="old">Cambios más antiguos</option>
+            <option value="new">Nuevos primero</option>
+            <option value="first">Antiguos primero</option>
+            <option value="az">Nombre A–Z</option>
+            <option value="za">Nombre Z–A</option>
+            <option value="hits">Más visitados</option>
+          </select>
+          <div id="views"></div>
+        </div>
+      </div>
+      <div id="categories"></div>
+      <section id="grid" aria-label="Proyectos"></section>
+      <footer>
+        <span id="status" role="status">Cargando…</span
+        ><a
+          href="https://github.com/SandovalJon?tab=repositories"
+          target="_blank"
+          rel="noopener"
+          >Repositorios ↗</a
+        ><span>Mis páginas · v3.0</span>
+      </footer>
+    </main>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status"></div>
+  </body>
 </html>
