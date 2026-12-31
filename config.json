@@ -1,18 +1,15 @@
 {
   "exclude": [
-    "mis-paginas",
-    "jade",
-    "generador-de-series",
-    "ruleta-de-persos"
+    "mis-paginas"
   ],
   "show": [
     "sala-blanca"
   ],
   "featured": [
-    "pelagia",
-    "polvo-rojo",
-    "nexo",
-    "archipielago-procedural"
+    "marea-3d",
+    "esmeralda",
+    "sala-blanca",
+    "dise-3d"
   ],
   "projects": {
     "sala-blanca": {
@@ -34,14 +31,6 @@
       "description": "Arrastra la luna y observa cómo el océano responde a cada movimiento.",
       "icon": "water"
     },
-    "nexo": {
-      "title": "NEXO",
-      "categories": [
-        "Juegos"
-      ],
-      "description": "Explora un mundo de convivencia y combate en pixel art.",
-      "icon": "cube"
-    },
     "hora-muerta": {
       "title": "Hora Muerta",
       "categories": [
@@ -49,15 +38,6 @@
       ],
       "description": "Sobrevive a las hordas de zombis hasta el amanecer.",
       "icon": "skull"
-    },
-    "pelagia": {
-      "title": "Pelagia",
-      "categories": [
-        "3D",
-        "Experimentos"
-      ],
-      "description": "Explora un atlas submarino de medusas bioluminiscentes y sonido procedural.",
-      "icon": "fish"
     },
     "dise-3d": {
       "title": "Dise 3D",
@@ -84,33 +64,6 @@
       "description": "Estudio de producción musical en el navegador.",
       "icon": "sliders"
     },
-    "competencia-opus": {
-      "title": "Esquiva Neón · Opus",
-      "categories": [
-        "Juegos",
-        "Experimentos"
-      ],
-      "description": "Esquiva obstáculos en la versión de Opus.",
-      "icon": "bolt"
-    },
-    "competencia-helium": {
-      "title": "Esquiva Neón · Helium",
-      "categories": [
-        "Juegos",
-        "Experimentos"
-      ],
-      "description": "Prueba la versión de Helium del reto de reflejos.",
-      "icon": "bolt"
-    },
-    "competencia-astra": {
-      "title": "Esquiva Neón · Astra",
-      "categories": [
-        "Juegos",
-        "Experimentos"
-      ],
-      "description": "Pon a prueba tus reflejos en la versión de Astra.",
-      "icon": "bolt"
-    },
     "ytmp3": {
       "title": "YTMusic → MP3",
       "categories": [
@@ -118,14 +71,6 @@
         "Herramientas"
       ],
       "icon": "headphones"
-    },
-    "brasas": {
-      "title": "Brasas",
-      "categories": [
-        "Juegos",
-        "3D"
-      ],
-      "icon": "fire"
     },
     "esmeralda": {
       "title": "Dise y Desi",
@@ -135,38 +80,6 @@
       "description": "Visor de personajes con expresiones y movimientos.",
       "icon": "wand-magic-sparkles"
     },
-    "sandovaljon-x-dise": {
-      "title": "SandovalJon × Dise",
-      "categories": [
-        "Experimentos"
-      ],
-      "description": "Competencia entre hermanas, edición Dise.",
-      "icon": "trophy"
-    },
-    "sandovaljon-x-desi": {
-      "title": "SandovalJon × Desi",
-      "categories": [
-        "Experimentos"
-      ],
-      "description": "Competencia entre hermanas, edición Desi.",
-      "icon": "trophy"
-    },
-    "terror-opus": {
-      "title": "La clínica abandonada · Opus",
-      "categories": [
-        "Juegos",
-        "3D"
-      ],
-      "icon": "ghost"
-    },
-    "terror-codex": {
-      "title": "La clínica abandonada · Codex",
-      "categories": [
-        "Juegos",
-        "3D"
-      ],
-      "icon": "ghost"
-    },
     "Metadata-WAV-Studio-by-SandovalJon": {
       "title": "Audio Studio",
       "categories": [
@@ -174,98 +87,6 @@
         "Herramientas"
       ],
       "icon": "music"
-    },
-    "Ruleta-by-SandovalJon": {
-      "title": "Ruleta de imágenes",
-      "categories": [
-        "Herramientas"
-      ],
-      "icon": "dice"
-    },
-    "esmeralda-opus": {
-      "title": "Personaje 3D",
-      "categories": [
-        "3D"
-      ],
-      "icon": "person"
-    },
-    "opus-5-6": {
-      "title": "Claude Opus 5.6",
-      "categories": [
-        "Experimentos"
-      ],
-      "icon": "flask"
-    },
-    "archipielago-procedural": {
-      "title": "Archipiélago procedural",
-      "categories": [
-        "3D",
-        "Experimentos"
-      ],
-      "icon": "sailboat"
-    },
-    "polvo-rojo": {
-      "title": "Polvo Rojo",
-      "categories": [
-        "Juegos",
-        "3D"
-      ],
-      "icon": "crosshairs"
-    },
-    "mazmorra-procedural": {
-      "title": "Mazmorra procedural",
-      "categories": [
-        "Juegos"
-      ],
-      "icon": "dungeon"
-    },
-    "dise-salto-neon": {
-      "title": "Dise · Salto Neón",
-      "categories": [
-        "Juegos"
-      ],
-      "icon": "bolt",
-      "description": "Salta entre plataformas de neón y llega lo más alto posible."
-    },
-    "usagi-luna-rota": {
-      "title": "La noche de la luna rota",
-      "categories": [
-        "Historias"
-      ],
-      "icon": "moon",
-      "description": "Acompaña a Usagi en una historia interactiva bajo la luna rota."
-    },
-    "historia-usagi": {
-      "title": "Una tarde con Usagi",
-      "categories": [
-        "Historias"
-      ],
-      "icon": "book",
-      "description": "Vive una tarde con Usagi en esta historia interactiva."
-    },
-    "neon-runner-3d": {
-      "title": "Neon Runner 3D",
-      "categories": [
-        "Juegos",
-        "3D"
-      ],
-      "icon": "person-running"
-    },
-    "un-dia-con-dise": {
-      "title": "Un día con Dise",
-      "categories": [
-        "Historias"
-      ],
-      "icon": "sun"
-    },
-    "enamora-a-desi": {
-      "title": "Enamora a Desi",
-      "categories": [
-        "Juegos",
-        "Historias"
-      ],
-      "icon": "heart",
-      "description": "Juego interactivo para conquistar a Desi."
     },
     "babylon-vs-three-js": {
       "title": "Babylon vs Three.js",
@@ -283,14 +104,30 @@
       "icon": "headphones",
       "description": "Reproduce y organiza tu música desde el navegador."
     },
-    "proyecto-002": {
-      "title": "Resonador 3D",
+    "jade": {
+      "title": "Jade",
       "categories": [
         "3D",
-        "Audio"
+        "Experimentos"
       ],
-      "description": "Explora un resonador interactivo en tres dimensiones.",
-      "icon": "wave-square"
+      "description": "Visor 3D de Jade.",
+      "icon": "gem"
+    },
+    "generador-de-series": {
+      "title": "Generador de series",
+      "categories": [
+        "Herramientas"
+      ],
+      "description": "Generador de números de serie infinitos con formato 00009-2104910780a.",
+      "icon": "hashtag"
+    },
+    "ruleta-de-persos": {
+      "title": "Ruleta de persos",
+      "categories": [
+        "Herramientas"
+      ],
+      "description": "Ruleta de persos de Sando: de 5 en 5, sin repetir.",
+      "icon": "rotate"
     }
   }
 }

@@ -1,56 +1,11 @@
 [
   {
-    "name": "archipielago-procedural",
-    "description": "Escena 3D procedural en el navegador: islas, mar, barcos, aves y tormentas generados por código con three.js",
-    "created_at": "2026-12-21T19:53:50Z",
-    "pushed_at": "2026-12-21T22:40:03Z",
-    "status": 200,
-    "title": "Archipiélago procedural",
-    "cover": true
-  },
-  {
     "name": "babylon-vs-three-js",
     "description": "Página comparativa Babylon.js vs Three.js",
     "created_at": "2026-12-16T17:23:46Z",
     "pushed_at": "2026-12-17T04:36:51Z",
     "status": 200,
     "title": "Babylon.js vs Three.js",
-    "cover": true
-  },
-  {
-    "name": "brasas",
-    "description": "Brasas, RPG 3D procedural para el navegador",
-    "created_at": "2026-12-26T05:00:34Z",
-    "pushed_at": "2026-12-26T05:28:05Z",
-    "status": 200,
-    "title": "Brasas",
-    "cover": true
-  },
-  {
-    "name": "competencia-astra",
-    "description": null,
-    "created_at": "2026-12-26T21:52:41Z",
-    "pushed_at": "2026-12-26T21:54:44Z",
-    "status": 200,
-    "title": "Esquiva Neón",
-    "cover": true
-  },
-  {
-    "name": "competencia-helium",
-    "description": null,
-    "created_at": "2026-12-26T21:47:37Z",
-    "pushed_at": "2026-12-26T21:50:54Z",
-    "status": 200,
-    "title": "Esquiva Neón",
-    "cover": true
-  },
-  {
-    "name": "competencia-opus",
-    "description": "Esquiva Neón — página publicada",
-    "created_at": "2026-12-26T21:47:27Z",
-    "pushed_at": "2026-12-26T22:07:45Z",
-    "status": 200,
-    "title": "Esquiva Neón",
     "cover": true
   },
   {
@@ -72,48 +27,12 @@
     "cover": true
   },
   {
-    "name": "dise-salto-neon",
-    "description": null,
-    "created_at": "2026-12-18T05:08:46Z",
-    "pushed_at": "2026-12-18T05:50:44Z",
-    "status": 200,
-    "title": "Dise: Salto Neón",
-    "cover": true
-  },
-  {
-    "name": "enamora-a-desi",
-    "description": null,
-    "created_at": "2026-12-16T18:24:37Z",
-    "pushed_at": "2026-12-17T04:40:14Z",
-    "status": 200,
-    "title": "Enamora a Desi 🩷",
-    "cover": true
-  },
-  {
     "name": "esmeralda",
     "description": "Esmeralda V31 · Visor 3D sin conexión con instalación guiada, expresiones y doce movimientos",
     "created_at": "2026-12-21T04:32:22Z",
     "pushed_at": "2026-12-26T01:03:47Z",
     "status": 200,
     "title": "Dise y Desi · V48",
-    "cover": true
-  },
-  {
-    "name": "esmeralda-opus",
-    "description": "Personaje 3D animado con visor interactivo",
-    "created_at": "2026-12-22T01:12:08Z",
-    "pushed_at": "2026-12-22T01:47:43Z",
-    "status": 200,
-    "cover": true,
-    "title": "Personaje 3D"
-  },
-  {
-    "name": "historia-usagi",
-    "description": null,
-    "created_at": "2026-12-17T18:00:44Z",
-    "pushed_at": "2026-12-17T18:02:52Z",
-    "status": 200,
-    "title": "Una tarde con Usagi 🌙",
     "cover": true
   },
   {
@@ -135,40 +54,12 @@
     "cover": true
   },
   {
-    "name": "mazmorra-procedural",
-    "description": "Mazmorra Procedural — roguelike para navegador: cada partida genera su mazmorra. Hecho por Dise y Desi para Sando.",
-    "created_at": "2026-12-13T03:03:25Z",
-    "pushed_at": "2026-12-18T23:39:01Z",
-    "status": 200,
-    "version": "v2.20",
-    "title": "Mazmorra Procedural",
-    "cover": true
-  },
-  {
     "name": "Metadata-WAV-Studio-by-SandovalJon",
     "description": "Edita metadatos, cambia portadas y convierte entre MP3 y WAV",
     "created_at": "2026-09-19T16:04:12Z",
     "pushed_at": "2026-12-22T02:18:25Z",
     "status": 200,
     "title": "Audio Studio",
-    "cover": true
-  },
-  {
-    "name": "neon-runner-3d",
-    "description": "Runner 3D infinito con Babylon.js",
-    "created_at": "2026-12-17T05:38:28Z",
-    "pushed_at": "2026-12-17T05:58:26Z",
-    "status": 200,
-    "title": "Neon Runner 3D",
-    "cover": true
-  },
-  {
-    "name": "nexo",
-    "description": "NEXO · Vida en el cubo | Juego de convivencia y combate en pixel art",
-    "created_at": "2026-12-29T15:49:28Z",
-    "pushed_at": "2026-12-29T15:49:42Z",
-    "status": 200,
-    "title": "NEXO · Vida en el cubo",
     "cover": true
   },
   {
@@ -191,51 +82,6 @@
     "cover": true
   },
   {
-    "name": "opus-5-6",
-    "description": "Demo interactiva escrita por Claude Opus 5.6",
-    "created_at": "2026-12-22T01:11:58Z",
-    "pushed_at": "2026-12-22T01:12:08Z",
-    "status": 200,
-    "title": "Lo que sabe hacer Claude Opus 5.6",
-    "cover": true
-  },
-  {
-    "name": "pelagia",
-    "description": "Atlas submarino interactivo en 3D con medusas bioluminiscentes, sonido procedural y modo juez.",
-    "created_at": "2026-12-22T02:49:34Z",
-    "pushed_at": "2026-12-22T02:52:50Z",
-    "status": 200,
-    "title": "Pelagia · Atlas bioluminiscente",
-    "cover": true
-  },
-  {
-    "name": "polvo-rojo",
-    "description": "Polvo Rojo · Duelo táctico 3D por turnos contra la CPU",
-    "created_at": "2026-12-21T02:56:59Z",
-    "pushed_at": "2026-12-21T02:57:10Z",
-    "status": 200,
-    "title": "Polvo Rojo · Duelo en el cañón",
-    "cover": true
-  },
-  {
-    "name": "proyecto-002",
-    "description": null,
-    "created_at": "2026-12-26T21:14:50Z",
-    "pushed_at": "2026-12-26T21:35:18Z",
-    "status": 200,
-    "title": "Resonador 3D — Proyecto 002",
-    "cover": true
-  },
-  {
-    "name": "Ruleta-by-SandovalJon",
-    "description": "Ruleta de imágenes para sorteos y giros aleatorios",
-    "created_at": "2026-09-10T05:54:25Z",
-    "pushed_at": "2026-12-22T02:18:17Z",
-    "status": 200,
-    "title": "Ruleta de Imágenes",
-    "cover": true
-  },
-  {
     "name": "sala-blanca",
     "description": "Página privada",
     "created_at": "2026-12-27T01:15:10Z",
@@ -243,60 +89,6 @@
     "status": 200,
     "title": "La sala blanca",
     "cover": false
-  },
-  {
-    "name": "sandovaljon-x-desi",
-    "description": null,
-    "created_at": "2026-12-22T18:17:03Z",
-    "pushed_at": "2026-12-23T01:51:25Z",
-    "status": 200,
-    "title": "SandovalJon x Desi",
-    "cover": true
-  },
-  {
-    "name": "sandovaljon-x-dise",
-    "description": "SandovalJon x Dise — página de la competencia entre hermanas",
-    "created_at": "2026-12-22T18:14:43Z",
-    "pushed_at": "2026-12-23T03:58:19Z",
-    "status": 200,
-    "title": "SandovalJon × Dise — La casa de la competencia",
-    "cover": true
-  },
-  {
-    "name": "terror-codex",
-    "description": "La Clínica Abandonada · Terror en primera persona con Three.js y Web Audio",
-    "created_at": "2026-12-22T03:41:11Z",
-    "pushed_at": "2026-12-22T03:41:16Z",
-    "status": 200,
-    "title": "La Clínica Abandonada · Turno de noche",
-    "cover": true
-  },
-  {
-    "name": "terror-opus",
-    "description": "La Clínica Abandonada: terror 3D en primera persona, un solo HTML",
-    "created_at": "2026-12-22T03:49:26Z",
-    "pushed_at": "2026-12-22T03:49:31Z",
-    "status": 200,
-    "title": "La Clínica Abandonada",
-    "cover": true
-  },
-  {
-    "name": "un-dia-con-dise",
-    "description": "Un día con Dise — historia interactiva",
-    "created_at": "2026-12-17T04:57:34Z",
-    "pushed_at": "2026-12-17T04:58:11Z",
-    "status": 200,
-    "title": "Un día con Dise",
-    "cover": true
-  },
-  {
-    "name": "usagi-luna-rota",
-    "description": null,
-    "created_at": "2026-12-17T18:02:17Z",
-    "pushed_at": "2026-12-17T18:04:01Z",
-    "status": 200,
-    "title": "Usagi · La noche de la luna rota",
-    "cover": true
   },
   {
     "name": "ytmp3",
@@ -307,5 +99,26 @@
     "version": "v1.4.0",
     "title": "YTMusic → MP3 · Descarga tus playlists en tu propia PC",
     "cover": true
+  },
+  {
+    "name": "jade",
+    "description": "Visor 3D de Jade",
+    "created_at": "2026-12-27T03:14:25Z",
+    "pushed_at": "2026-12-27T03:14:33Z",
+    "status": 200
+  },
+  {
+    "name": "generador-de-series",
+    "description": "Generador de números de serie infinitos con formato 00009-2104910780a",
+    "created_at": "2026-12-27T01:47:56Z",
+    "pushed_at": "2026-12-27T01:52:36Z",
+    "status": 200
+  },
+  {
+    "name": "ruleta-de-persos",
+    "description": "Ruleta de persos de Sando — de 5 en 5, sin repetir",
+    "created_at": "2026-12-29T20:40:40Z",
+    "pushed_at": "2026-12-31T14:48:00Z",
+    "status": 200
   }
 ]
