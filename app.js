@@ -272,10 +272,15 @@ function settings() {
   );
 }
 function stats() {
+  const quantity = (n, one, many) => n + " " + (n === 1 ? one : many);
   const seen = items.filter(hits).sort((a, b) => hits(b) - hits(a));
   dialog(
     "Estadísticas locales",
-    `<p>${seen.reduce((n, p) => n + hits(p), 0)} aperturas · ${seen.length} proyectos visitados · ${items.filter((p) => pref.fav.includes(p.name)).length} favoritos</p><h3>Más visitados</h3>${
+    `<p>${quantity(
+      seen.reduce((n, p) => n + hits(p), 0),
+      "apertura",
+      "aperturas",
+    )} · ${quantity(seen.length, "proyecto visitado", "proyectos visitados")} · ${quantity(items.filter((p) => pref.fav.includes(p.name)).length, "favorito", "favoritos")}</p><h3>Más visitados</h3>${
       seen
         .slice(0, 8)
         .map((p) => "<p>" + esc(p.title) + " · " + hits(p) + "</p>")

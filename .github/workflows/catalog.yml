@@ -5,7 +5,6 @@ on:
     - cron: '21 6 * * *'
 permissions:
   contents: write
-  pages: write
 concurrency: catalogo
 jobs:
   catalog:
@@ -32,4 +31,3 @@ jobs:
           git commit -m "Actualizar enlaces y portadas"
           gh auth setup-git
           git push origin HEAD:master
-          gh api --method POST repos/$GITHUB_REPOSITORY/pages/builds

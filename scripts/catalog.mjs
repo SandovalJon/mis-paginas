@@ -43,6 +43,7 @@ async function worker() {
     const file = "covers/" + name + ".jpg",
       url = "https://sandovaljon.github.io/" + name + "/";
     const page = await browser.newPage({
+      locale: "es-ES",
       viewport: { width: 1024, height: 576 },
       serviceWorkers: "block",
     });
