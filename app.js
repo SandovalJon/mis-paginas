@@ -84,7 +84,7 @@ theme();
 $("sort").value = pref.sort;
 $("tools").innerHTML =
   button("random", "shuffle", "Aleatorio", "", false, true) +
-  button("refresh", "rotate", "Actualizar") +
+  button("refresh", "rotate", "Actualizar página y proyectos") +
   button("stats", "chart-simple", "Estadísticas") +
   button("settings", "gear", "Ajustes") +
   button("install", "download", "Instalar app");
@@ -105,6 +105,7 @@ function groups(p) {
   return g.length ? g : ["Experimentos"];
 }
 function data(rows) {
+  renderedRows = JSON.stringify(rows);
   items = rows
     .filter(
       (p) =>
@@ -138,9 +139,15 @@ function data(rows) {
     });
   render();
 }
+function imageUrl(p) {
+  const src = new URL(p.image, document.baseURI);
+  if (src.origin === location.origin)
+    src.searchParams.set("v", coverRevision || p.pushed_at);
+  return src.href;
+}
 function cover(p, lazy = true) {
   return p.image
-    ? `<img ${lazy ? 'loading="lazy"' : ""} alt="" src="${esc(p.image)}">`
+    ? `<img ${lazy ? 'loading="lazy"' : ""} alt="" src="${esc(imageUrl(p))}">`
     : icon(p.ico);
 }
 function link(p, label) {
@@ -277,7 +284,7 @@ function detail(p) {
 function settings() {
   dialog(
     "Personalizar",
-    `<p>Tema</p><div class="row">${["dark", "light", "auto"].map((k, i) => button("theme", ["moon", "sun", "desktop"][i], ["Oscuro", "Claro", "Sistema"][i], k, pref.theme === k, true)).join("")}</div><p>Color de acento</p><input aria-label="Color de acento" type="color" id="color" value="${pref.color}"> ${button("default", "rotate-left", "Restablecer color", "", false, true)}<p>Los favoritos, el historial y las estadísticas se guardan en este navegador.</p>${button("clear", "trash", "Borrar historial y estadísticas", "", false, true)}${button("install", "download", "Instalar app", "", false, true)}<p>Mis páginas · v3.2</p>`,
+    `<p>Tema</p><div class="row">${["dark", "light", "auto"].map((k, i) => button("theme", ["moon", "sun", "desktop"][i], ["Oscuro", "Claro", "Sistema"][i], k, pref.theme === k, true)).join("")}</div><p>Color de acento</p><input aria-label="Color de acento" type="color" id="color" value="${pref.color}"> ${button("default", "rotate-left", "Restablecer color", "", false, true)}<p>Los favoritos, el historial y las estadísticas se guardan en este navegador.</p>${button("clear", "trash", "Borrar historial y estadísticas", "", false, true)}${button("install", "download", "Instalar app", "", false, true)}<p>Mis páginas · v3.3</p>`,
   );
 }
 function stats() {
@@ -399,8 +406,7 @@ document.addEventListener("click", async (e) => {
       return refresh(true);
     case "random":
       const pool = filtered.filter((p) => p.name !== selfName);
-      if (!pool.length)
-        return notice("No hay proyectos en esta selección.");
+      if (!pool.length) return notice("No hay proyectos en esta selección.");
       {
         const p = pool[Math.floor(Math.random() * pool.length)];
         const a = document.createElement("a");
@@ -457,14 +463,82 @@ window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   installEvent = e;
 });
+let renderedRows,
+  lastCheck = 0,
+  pendingManual = false,
+  coverRevision = "",
+  sourceKey;
+const version = document.querySelector('meta[name="app-version"]')?.content;
+const clock = () =>
+  new Date().toLocaleTimeString("es", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+async function fresh(path, stamp) {
+  const res = await fetch(path + "?sync=" + stamp, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) throw Error(path);
+  return res;
+}
+async function checkVersion(stamp) {
+  const res = await fresh("index.html", stamp);
+  if (res.headers.has("X-Offline")) return;
+  const html = new DOMParser().parseFromString(await res.text(), "text/html");
+  const next = html.querySelector('meta[name="app-version"]')?.content;
+  if (next && next !== version) {
+    const dest = new URL(location.href);
+    if (dest.searchParams.get("update") !== next) {
+      dest.searchParams.set("update", next);
+      location.replace(dest.href);
+    }
+  }
+}
 async function refresh(manual = false) {
-  if (!cfg) return location.reload();
-  if (busy) return;
+  if (busy) {
+    pendingManual ||= manual;
+    return;
+  }
   busy = true;
-  $("status").textContent = "Actualizando…";
+  const stamp = (lastCheck = Date.now());
   const btn = document.querySelector("[data-do=refresh]");
   btn.classList.add("spin");
+  btn.setAttribute("aria-busy", "true");
+  $("status").textContent = "Actualizando…";
+  let local = false;
+  if (cfg || manual) checkVersion(stamp).catch(() => {});
+  if (manual) {
+    notice("Buscando cambios…");
+    navigator.serviceWorker
+      ?.getRegistration()
+      .then((r) => r?.update())
+      .catch(() => {});
+  }
   try {
+    const responses = await Promise.all(
+      ["config.json", "catalog.json"].map((path) => fresh(path, stamp)),
+    );
+    local = responses.some((r) => r.headers.has("X-Offline"));
+    const [config, catalog] = await Promise.all(responses.map((r) => r.json()));
+    if (
+      !config.projects ||
+      !Array.isArray(config.exclude) ||
+      !Array.isArray(catalog)
+    )
+      throw Error();
+    const key = JSON.stringify([config, catalog]);
+    if (manual || (sourceKey && key !== sourceKey)) coverRevision = stamp;
+    const changed = key !== sourceKey;
+    cfg = config;
+    base = catalog;
+    sourceKey = key;
+    const cached = read("snapshot", null);
+    const fallback =
+      cached?.key === key ? cached.rows : base.filter((p) => !p.hidden);
+    if (changed || manual) data(fallback);
+    if (local) throw Error();
     const rows = [];
     for (let i = 1; ; i++) {
       const res = await fetch(
@@ -491,37 +565,41 @@ async function refresh(manual = false) {
       if (page.length < 100) break;
     }
     if (!rows.length) throw Error();
-    data(rows);
-    save("data", rows);
+    if (JSON.stringify(rows) !== renderedRows) data(rows);
+    save("snapshot", { key: sourceKey, rows });
     save("last", start);
-    $("status").textContent = "GitHub · Datos en vivo";
+    $("status").textContent = "Actualizado a las " + clock() + " · GitHub";
   } catch {
-    $("status").textContent = "Copia local · Sin conexión con GitHub";
+    $("status").textContent = !cfg
+      ? "No se pudo cargar la biblioteca. Pulsa Actualizar para reintentar."
+      : local || !navigator.onLine
+        ? "Sin conexión · Mostrando la copia guardada"
+        : "Actualización incompleta · Mostrando los últimos datos disponibles";
   } finally {
     busy = false;
     btn.classList.remove("spin");
+    btn.removeAttribute("aria-busy");
     if (manual) notice($("status").textContent);
+    if (pendingManual) {
+      pendingManual = false;
+      refresh(true);
+    }
   }
 }
-async function init() {
-  [cfg, base] = await Promise.all(
-    ["config", "catalog"].map(async (f) => (await fetch(f + ".json")).json()),
-  );
-  data(
-    read(
-      "data",
-      base.filter((p) => !p.hidden),
-    ),
-  );
-  refresh();
+function resume() {
+  if (!document.hidden && Date.now() - lastCheck > 30000) refresh();
 }
-init().catch(
-  () =>
-    ($("status").textContent =
-      "No se pudo cargar el catálogo. Vuelve a abrir la página con conexión."),
-);
+document.addEventListener("visibilitychange", resume);
+window.addEventListener("focus", resume);
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) refresh();
+});
 window.addEventListener("online", () => refresh());
+setInterval(() => {
+  if (!document.hidden && Date.now() - lastCheck >= 300000) refresh();
+}, 300000);
 if ("serviceWorker" in navigator)
   navigator.serviceWorker
-    .register("./sw.js")
+    .register("./sw.js", { updateViaCache: "none" })
     .catch(() => notice("Modo sin conexión no disponible"));
+refresh();

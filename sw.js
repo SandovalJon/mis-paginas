@@ -1,4 +1,4 @@
-const CACHE = "mis-paginas-v3.0-1";
+const CACHE = "mis-paginas-v3.3-1";
 const shell = [
   "./",
   "index.html",
@@ -36,26 +36,51 @@ self.addEventListener("activate", (event) =>
     })(),
   ),
 );
-self.addEventListener("fetch", (e) => {
+// Una sola entrada por recurso, incluso cuando se fuerza la actualización.
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
   if (
-    !e.request.url.startsWith(self.registration.scope) ||
-    e.request.method !== "GET"
+    request.method !== "GET" ||
+    !request.url.startsWith(self.registration.scope)
   )
     return;
-  e.respondWith(
+  const url = new URL(request.url);
+  const path = url.pathname.slice(
+    new URL(self.registration.scope).pathname.length,
+  );
+  const core = [
+    "",
+    "index.html",
+    "app.js",
+    "style.css",
+    "catalog.json",
+    "config.json",
+    "manifest.webmanifest",
+  ].includes(path);
+  const key = new URL(url);
+  key.search = "";
+  if (path === "index.html")
+    key.pathname = new URL(self.registration.scope).pathname;
+  event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      const saved = await cache.match(e.request, { ignoreSearch: true });
       try {
-        const r = await fetch(e.request, { signal: AbortSignal.timeout(5000) });
-        if (r.ok) await cache.put(e.request, r.clone());
-        return r.ok ? r : saved || r;
+        if (core && !url.searchParams.has("sync"))
+          url.searchParams.set("sync", Date.now());
+        const response = await fetch(url.href, {
+          cache: core || url.searchParams.has("v") ? "no-store" : "default",
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!response.ok) throw Error();
+        await cache.put(key.href, response.clone()).catch(() => {});
+        return response;
       } catch {
-        return (
-          saved ||
-          (e.request.mode === "navigate" && (await cache.match("./"))) ||
-          Response.error()
-        );
+        const saved = await cache.match(key.href);
+        if (!saved) return Response.error();
+        if (!core) return saved;
+        const headers = new Headers(saved.headers);
+        headers.set("X-Offline", "1");
+        return new Response(saved.body, { headers });
       }
     })(),
   );
