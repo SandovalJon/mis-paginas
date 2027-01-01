@@ -3,12 +3,7 @@
   "show": [
     "sala-blanca"
   ],
-  "featured": [
-    "marea-3d",
-    "esmeralda",
-    "sala-blanca",
-    "dise-3d"
-  ],
+  "featured": [],
   "projects": {
     "sala-blanca": {
       "title": "La sala blanca",
