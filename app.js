@@ -58,7 +58,7 @@ const pref = {
   ...read("prefs", {}),
 };
 let folderId = pref.folders[0]?.id;
-const savePrefs = () => save("prefs", pref);
+const savePrefs = () => save41();
 let cfg,
   base,
   items = [],
@@ -149,7 +149,7 @@ function data(rows) {
         locked: !!c.restricted,
         version:
           p.name === selfName
-            ? "v4.0"
+            ? "v4.1"
             : c.version ||
               b?.version ||
               (b?.revision
@@ -165,15 +165,26 @@ function data(rows) {
           c.cover ||
           (b?.cover ? "covers/" + p.name + ".jpg" : ""),
         bad: b && !(b.status >= 200 && b.status < 400),
-        fresh: Date.parse(p.pushed_at) > previous && previous !== start,
+        fresh:
+          Date.parse(p.pushed_at) >
+          Date.parse(
+            pref.seen[p.name] || read("start41", new Date(start).toISOString()),
+          ),
+        newProject:
+          Date.parse(p.created_at) >
+          Date.parse(read("start41", new Date(start).toISOString())),
       };
     });
   render();
+  if (!navigator.connection?.saveData) warmFavorites();
 }
 function imageUrl(p) {
   const src = new URL(p.image, document.baseURI);
   if (src.origin === location.origin)
-    src.searchParams.set("v", [p.pushed_at, coverRevision].join("-"));
+    src.searchParams.set(
+      "v",
+      [p.pushed_at, p.reload || coverRevision].join("-"),
+    );
   return src.href;
 }
 function cover(p, lazy = true) {
@@ -213,7 +224,16 @@ function near(a, b) {
   return a.slice(i + 1) === b.slice(i);
 }
 function matches(p, q) {
-  const text = norm([p.name, p.title, p.desc, ...p.g].join(" "));
+  const text = norm(
+    [
+      p.name,
+      p.title,
+      p.desc,
+      ...p.g,
+      notes41(p.name).note,
+      ...notes41(p.name).tags,
+    ].join(" "),
+  );
   const words = text.split(/[^a-z0-9]+/);
   return q
     .split(/\s+/)
@@ -228,7 +248,7 @@ const folder = () => pref.folders.find((f) => f.id === folderId);
 function currentItems() {
   return items.filter(
     (p) =>
-      !pref.hidden.includes(p.name) &&
+      visible41(p) &&
       (tab === "Biblioteca" ||
         (tab === "Carpetas" && folder()?.names.includes(p.name)) ||
         (tab === "Favoritos" && pref.fav.includes(p.name)) ||
@@ -241,12 +261,12 @@ function card(p) {
     f = pref.fav.includes(n),
     pin = pref.pins.includes(n);
   return `<article data-name="${n}" data-cat="${p.g[0]}" draggable="${tab !== "Historial"}">
- <div class="preview">${link(p, cover(p) + '<span class="sr">Abrir ' + esc(p.title) + "</span>")}
+ <div class="preview">${badges41(p)}${link(p, cover(p) + '<span class="sr">Abrir ' + esc(p.title) + "</span>")}
  <span class="badge">${icon(p.ico)} ${p.g[0]}</span>
  ${button("fav", "star", f ? "Quitar de favoritos" : "Añadir a favoritos", n, f)}
  ${pin ? '<span class="pinned">' + icon("thumbtack") + " Fijado</span>" : ""}</div>
  <div class="info"><h3>${p.locked ? '<span title="Acceso restringido" aria-label="Acceso restringido">' + icon("lock") + "</span> " : ""}${link(p, esc(p.title))}</h3>
- <p>${esc(p.desc)}</p><div class="meta"><span title="${date(p.pushed_at)}">${p.bad ? "⚠ Revisar enlace" : p.fresh ? "● Nuevo cambio" : tab === "Historial" ? "Visto " + date(pref.visits[n].last) : esc(p.version) + " · " + date(p.pushed_at)}</span>
+ <p>${esc(p.desc)}</p>${metadata41(p)}<div class="meta"><span title="${date(p.pushed_at)}">${date41(p)}</span>
  ${button("pins", "thumbtack", pin ? "Desfijar" : "Fijar", n, pin)}${button("copy", "link", "Copiar enlace", n)}${button("detail", "expand", "Vista previa y QR", n)}${button("more", "ellipsis", "Opciones de " + p.title, n)}</div></div></article>`;
 }
 // Preservar las tarjetas intactas evita recargar todas las miniaturas.
@@ -261,6 +281,9 @@ function paintGrid() {
   filtered.forEach((p, i) => {
     let el = old.get(p.name);
     const signature = JSON.stringify([
+      notes41(p.name),
+      pref.hideDate,
+      pref.hideVersion,
       p,
       pref.pins.includes(p.name),
       pref.fav.includes(p.name),
@@ -281,6 +304,8 @@ function paintGrid() {
   });
 }
 function render() {
+  const animate = changing41();
+  cursor41 = -1;
   $("tabs").innerHTML = Object.entries(tabs)
     .map(([label, i]) => button("tab", i, label, label, tab === label, true))
     .join("");
@@ -297,11 +322,12 @@ function render() {
     .join("");
   const current = currentItems(),
     q = norm($("search").value.trim());
+  const matches41 = current.filter((p) => matches(p, q) && searchFilter(p));
   const available = Object.entries(cats)
     .map(([k, i]) => [
       k,
       i,
-      current.filter((p) => k === "Todos" || p.g.includes(k)).length,
+      matches41.filter((p) => k === "Todos" || p.g.includes(k)).length,
     ])
     .filter(([k, i, n]) => n || k === "Todos");
   if (!available.some(([k]) => k === category)) category = "Todos";
@@ -328,7 +354,14 @@ function render() {
     tab === "Carpetas"
       ? pref.folders
           .map((f) =>
-            button("folder", "folder", f.title, f.id, folderId === f.id, true),
+            button(
+              "folder",
+              f.icon || "folder",
+              f.title,
+              f.id,
+              folderId === f.id,
+              true,
+            ),
           )
           .join("") +
         action("newFolder", "plus", "Nueva carpeta") +
@@ -336,8 +369,9 @@ function render() {
       : "";
   const byTime = (a, b) => b.pushed_at.localeCompare(a.pushed_at),
     byName = (a, b) => a.title.localeCompare(b.title, "es");
+  const manualOrder = activeFolder()?.order || pref.order;
   const rank = (p) =>
-    pref.order.includes(p.name) ? pref.order.indexOf(p.name) : Infinity;
+    manualOrder.includes(p.name) ? manualOrder.indexOf(p.name) : Infinity;
   const order = {
     recent: byTime,
     old: (a, b) => byTime(b, a),
@@ -348,15 +382,13 @@ function render() {
     hits: (a, b) => hits(b) - hits(a),
     manual: (a, b) => rank(a) - rank(b) || byTime(a, b),
   };
-  filtered = current
-    .filter(
-      (p) => (category === "Todos" || p.g.includes(category)) && matches(p, q),
-    )
+  filtered = matches41
+    .filter((p) => category === "Todos" || p.g.includes(category))
     .sort((a, b) =>
       tab === "Historial"
         ? pref.visits[b.name].last - pref.visits[a.name].last
         : Number(pref.pins.includes(b.name)) -
-            Number(pref.pins.includes(a.name)) || order[pref.sort](a, b),
+            Number(pref.pins.includes(a.name)) || order[ordering()](a, b),
     );
   $("suggestions").innerHTML = q
     ? filtered
@@ -365,16 +397,18 @@ function render() {
         .join("")
     : "";
   $("sort").hidden = tab === "Historial";
-  $("sort").value = pref.sort;
+  $("sort").value = ordering();
   $("heading").textContent = tab === "Biblioteca" ? "Mis proyectos" : tab;
-  const total = items.filter((p) => !pref.hidden.includes(p.name)).length;
+  const total = items.filter((p) => visible41(p)).length;
   $("count").textContent =
     filtered.length === total ? total : filtered.length + " de " + total;
   $("grid").className = pref.view + (pref.two ? " two" : "");
   $("grid").style.setProperty("--card", pref.size + "px");
   $("size").value = pref.size;
-  $("grid").classList.toggle("manual", pref.sort === "manual");
+  $("grid").classList.toggle("manual", ordering() === "manual");
   paintGrid();
+  decorate41();
+  animate();
   if (!filtered.length)
     $("grid").innerHTML =
       '<div class="empty">' +
@@ -395,9 +429,9 @@ function more(p) {
     idx = filtered.indexOf(p);
   dialog(
     p.title,
-    `<div class="choices">${action("detail", "expand", "Vista previa y QR", n)}
+    `<div class="choices">${p.fresh ? action("seen41", "check", "Marcar como visto", n) : ""}${action("detail", "expand", "Vista previa y QR", n)}
  ${n === selfName ? "" : action("full", "maximize", "Pantalla completa", n)}
- ${action("edit", "pen", "Nombre, portada y carpetas", n)}
+ ${action("edit", "pen", "Nombre, portada, notas y etiquetas", n)}
  ${action("history", "code-compare", "Comparar versiones", n)}
  ${action("fav", "star", pref.fav.includes(n) ? "Quitar de favoritos" : "Añadir a favoritos", n)}
  ${action("pins", "thumbtack", pref.pins.includes(n) ? "Desfijar" : "Fijar", n)}
@@ -416,11 +450,7 @@ function moveCard(n, target) {
   if (a < 0 || b < 0) return;
   list.splice(a, 1);
   list.splice(b, 0, n);
-  const rest = [
-    ...new Set([...pref.order, ...items.map((p) => p.name)]),
-  ].filter((id) => !list.includes(id));
-  pref.order = list.concat(rest);
-  pref.sort = "manual";
+  sort41(list);
   savePrefs();
   render();
   notice("Orden manual guardado");
@@ -458,8 +488,25 @@ function folderDialog(f) {
   dialog(
     f ? "Editar carpeta" : "Nueva carpeta",
     `<label>Nombre<input id="folderName" maxlength="36" value="${esc(f?.title)}" placeholder="Mi colección"></label>
- <p>Selecciona los proyectos</p><div class="checks">${items
-   .filter((p) => !pref.hidden.includes(p.name))
+ <label>Icono<select id="fIcon">${opts(
+   icons41.map((v, i) => [
+     v,
+     [
+       "Carpeta",
+       "Corazón",
+       "Música",
+       "Juego",
+       "Cubo",
+       "Estrella",
+       "Libro",
+       "Código",
+       "Rayo",
+       "Laboratorio",
+     ][i],
+   ]),
+   f?.icon,
+ )}</select></label><label>Color <input id="fColor" type="color" value="${f?.color || "#ad95ff"}"></label><p>Selecciona los proyectos</p><div class="checks">${items
+   .filter((p) => visible41(p))
    .map(
      (p) =>
        `<label><input type="checkbox" value="${p.name}" ${f?.names.includes(p.name) ? "checked" : ""}> ${esc(p.title)}</label>`,
@@ -476,7 +523,7 @@ function edit(p) {
     "Personalizar proyecto",
     `<p>Estos cambios se guardan en este navegador.</p>
  <label>Nombre<input id="customName" maxlength="64" value="${esc(p.title)}"></label>
- <label>Imagen de portada<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
+ <label>Etiquetas<input id="tagsInput" value="${esc(notes41(n).tags.join(", "))}" placeholder="Trabajo, ideas, para probar"></label><label>Nota personal<textarea id="noteInput" maxlength="3000" rows="3">${esc(notes41(n).note)}</textarea></label><label>Imagen de portada<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
  <div class="big" id="sample">${cover(p, false)}</div>
  <p>Carpetas</p><div class="checks">${pref.folders.map((f) => `<label><input type="checkbox" value="${f.id}" ${f.names.includes(n) ? "checked" : ""}> ${esc(f.title)}</label>`).join("")}</div>
  <input id="extraFolder" maxlength="36" placeholder="Nueva carpeta (opcional)" aria-label="Nueva carpeta">
@@ -525,11 +572,14 @@ function checked() {
 }
 function hiddenDialog() {
   dialog(
-    "Proyectos ocultos",
-    items
-      .filter((p) => pref.hidden.includes(p.name))
-      .map((p) => action("restore", "eye", "Mostrar " + p.title, p.name))
-      .join("") || "<p>No hay proyectos ocultos.</p>",
+    "Papelera · Ocultos",
+    (items.some((p) => pref.hidden.includes(p.name) && !private41(p.name))
+      ? action("restoreAll", "rotate-left", "Restaurar todos")
+      : "") +
+      items
+        .filter((p) => pref.hidden.includes(p.name) && !private41(p.name))
+        .map((p) => action("restore", "eye", "Mostrar " + p.title, p.name))
+        .join("") || "<p>No hay proyectos ocultos.</p>",
   );
 }
 function validatePrefs(x) {
@@ -592,37 +642,35 @@ function validatePrefs(x) {
       names: names(f.names),
     });
   }
-  return out;
+  return extraPrefs(x, out, key, names);
 }
 async function importPrefs(file) {
   if (!file) return;
   try {
-    if (file.size > 5500000) throw Error();
+    if (file.size > 64000000) throw Error();
     const payload = JSON.parse(await file.text());
-    if (payload.format !== "sandoval-4") throw Error();
-    const next = validatePrefs(payload.preferences);
+    let next;
+    if (payload.format === "sandoval-4")
+      next = validatePrefs(payload.preferences);
+    else if (payload.format === "sandoval-4.1") {
+      const merged = clone(pref);
+      for (const part of payload.parts) {
+        if (!Object.hasOwn(groups41, part)) throw Error();
+        for (const k of groups41[part]) merged[k] = payload.preferences[k];
+      }
+      next = validatePrefs(merged);
+    } else throw Error();
     if (
       !confirm(
-        "¿Reemplazar tus preferencias, carpetas, portadas e historial locales por los del archivo?",
+        "¿Restaurar las secciones incluidas en el archivo? Se guardará una copia de la configuración anterior.",
       )
     )
       return;
     Object.assign(pref, next);
     updateUI();
   } catch {
-    alert("El archivo no es una copia válida de Mis páginas 4.0.");
+    alert("El archivo no es una copia válida de Mis páginas.");
   }
-}
-function exportPrefs() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify({ format: "sandoval-4", preferences: pref })], {
-      type: "application/json",
-    }),
-  );
-  a.download = "Mis-paginas-preferencias.json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 function fullscreen(p) {
   const stage = $("stage");
@@ -803,7 +851,7 @@ function recordVisit(n) {
     count: (pref.visits[n]?.count || 0) + 1,
     last: Date.now(),
   };
-  savePrefs();
+  save41(false);
   if (tab === "Historial" || pref.sort === "hits") setTimeout(render, 100);
 }
 
@@ -835,26 +883,24 @@ function detail(p) {
 function settings() {
   dialog(
     "Personalizar",
-    `<p>Tema</p><div class="row">${["dark", "light", "auto"].map((k, i) => button("theme", ["moon", "sun", "desktop"][i], ["Oscuro", "Claro", "Sistema"][i], k, pref.theme === k, true)).join("")}</div><p>Color de acento</p><input aria-label="Color de acento" type="color" id="color" value="${pref.color}"> ${button("default", "rotate-left", "Restablecer color", "", false, true)}<p>Los favoritos, el historial y las estadísticas se guardan en este navegador.</p>${button("clear", "trash", "Borrar historial y estadísticas", "", false, true)}${button("install", "download", "Instalar app", "", false, true)}<div class="choices">${action("two", "table-cells", pref.two ? "Usar una columna en móvil" : "Usar dos columnas en móvil")}${action("hidden", "eye-slash", "Ocultos (" + pref.hidden.length + ")")}${action("export", "file-export", "Exportar preferencias")}${action("import", "file-import", "Importar preferencias")}${action("cache", "rotate", "Renovar caché sin perder preferencias")}</div><input id="backup" type="file" accept=".json" hidden><p>La copia incluye imágenes e historial. Guárdala en un lugar privado.</p><p>Mis páginas · v4.0</p>`,
+    `<p>Tema</p><div class="row">${["dark", "light", "auto"].map((k, i) => button("theme", ["moon", "sun", "desktop"][i], ["Oscuro", "Claro", "Sistema"][i], k, pref.theme === k, true)).join("")}</div><p>Color de acento</p><input aria-label="Color de acento" type="color" id="color" value="${pref.color}"> ${button("default", "rotate-left", "Restablecer color", "", false, true)}<p>Los favoritos, el historial y las estadísticas se guardan en este navegador.</p>${button("clear", "trash", "Borrar historial y estadísticas", "", false, true)}${button("install", "download", "Instalar app", "", false, true)}<div class="choices">${action("two", "table-cells", pref.two ? "Usar una columna en móvil" : "Usar dos columnas en móvil")}${action("hidden", "eye-slash", "Ocultos (" + pref.hidden.length + ")")}${action("export", "file-export", "Exportar preferencias")}${action("import", "file-import", "Importar preferencias")}${action("cache", "rotate", "Renovar caché sin perder preferencias")}</div><input id="backup" type="file" accept=".json" hidden><p>La copia incluye imágenes e historial. Guárdala en un lugar privado.</p>${extraSettings()}<p>Mis páginas · v4.1</p>`,
   );
 }
 function stats() {
   const quantity = (n, one, many) => n + " " + (n === 1 ? one : many);
-  const seen = items.filter(hits).sort((a, b) => hits(b) - hits(a));
+  const seen = items
+    .filter(visible41)
+    .filter(hits)
+    .sort((a, b) => hits(b) - hits(a));
   dialog(
     "Estadísticas locales",
     `<p>${quantity(
       seen.reduce((n, p) => n + hits(p), 0),
       "apertura",
       "aperturas",
-    )} · ${quantity(seen.length, "proyecto visitado", "proyectos visitados")} · ${quantity(items.filter((p) => pref.fav.includes(p.name)).length, "favorito", "favoritos")}</p><h3>Más visitados</h3>${
-      seen
-        .slice(0, 8)
-        .map((p) => "<p>" + esc(p.title) + " · " + hits(p) + "</p>")
-        .join("") || "<p>Abre un proyecto para empezar.</p>"
-    }<h3>Enlaces por revisar</h3><p>${
+    )} · ${quantity(seen.length, "proyecto visitado", "proyectos visitados")} · ${quantity(items.filter((p) => visible41(p) && pref.fav.includes(p.name)).length, "favorito", "favoritos")}</p><div id="charts41">${charts41()}</div><h3>Enlaces por revisar</h3><p>${
       items
-        .filter((p) => p.bad)
+        .filter((p) => visible41(p) && p.bad)
         .map((p) => esc(p.title))
         .join(", ") || "Sin incidencias registradas en el catálogo."
     }</p>`,
@@ -885,6 +931,161 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   const { do: act, id } = b.dataset;
   switch (act) {
+    case "filters41":
+      return filters41();
+    case "clearFilters":
+      filter41 = {};
+      category = "Todos";
+      $("search").value = "";
+      $("modal").close();
+      return render();
+    case "applyFilters":
+      filter41 = {
+        star: $("star41").checked,
+        pin: $("pin41").checked,
+        type: $("type41").value,
+        days: $("days41").value,
+        tag: $("tag41").value,
+      };
+      $("search").value = $("words41").value;
+      rememberQuery();
+      $("modal").close();
+      return render();
+    case "query41":
+      $("search").value = pref.queries[Number(id)];
+      $("modal").close();
+      return render();
+    case "clearQueries":
+      pref.queries = [];
+      save41(false);
+      return filters41();
+    case "select41":
+    case "stopSelect":
+      selecting = !selecting;
+      selected.clear();
+      return decorate41();
+    case "chooseAll":
+      filtered.forEach((p) => selected.add(p.name));
+      return decorate41();
+    case "batchMenu":
+      return batchMenu();
+    case "mass":
+      return mass(id);
+    case "undo41":
+      return undo41();
+    case "top41":
+      return window.scrollTo({
+        top: 0,
+        behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    case "seen41":
+      return markSeen(id ? [id] : filtered.map((p) => p.name));
+    case "look":
+      return look();
+    case "applyLook":
+      return applyLook(b);
+    case "resetLook":
+      for (const el of document.querySelectorAll("[data-tone]"))
+        el.value = palette[el.dataset.tone];
+      return;
+    case "discreet":
+      pref.discreet = !pref.discreet;
+      filter41 = {};
+      selected.clear();
+      $("search").value = "";
+      return updateUI();
+    case "duplicates":
+      return duplicates();
+    case "storage41":
+      return storage41();
+    case "keys41":
+      return shortcuts();
+    case "saveKeys": {
+      const keys = Object.fromEntries(
+        [...document.querySelectorAll("[data-key]")].map((el) => [
+          el.dataset.key,
+          el.value,
+        ]),
+      );
+      if (new Set(Object.values(keys)).size !== Object.keys(keys).length)
+        return alert("Elige una combinación diferente para cada atajo.");
+      pref.keys = keys;
+      return updateUI();
+    }
+    case "defaultKeys":
+      pref.keys = {};
+      savePrefs();
+      return shortcuts();
+    case "log41":
+      return log41();
+    case "download41":
+      return download41();
+    case "chart":
+      $("charts41").innerHTML = charts41(id);
+      return;
+    case "chartItem":
+      if (b.dataset.kind === "project")
+        return detail(items.find((p) => p.name === id));
+      goTab("Biblioteca");
+      category = id;
+      $("modal").close();
+      return render();
+    case "backupNow":
+      if (!db41) return alert("IndexedDB no está disponible.");
+      persist41(clone(pref), clone(pref));
+      return storage41();
+    case "deleteBackups": {
+      if (
+        !db41 ||
+        !confirm(
+          "¿Eliminar las copias locales anteriores? Tus preferencias actuales se conservarán.",
+        )
+      )
+        return;
+      const tx = db41.transaction("library", "readwrite");
+      for (const [k] of backupList) tx.objectStore("library").delete(k);
+      tx.oncomplete = storage41;
+      return;
+    }
+    case "recover":
+      if (
+        confirm(
+          "¿Restaurar estas preferencias y guardar una copia de las actuales?",
+        )
+      ) {
+        Object.assign(pref, validatePrefs(backupList[id][1]));
+        return updateUI();
+      }
+      return;
+    case "dropCover":
+      pref.edits[id].image = "";
+      return updateUI();
+    case "reloadCover": {
+      const p = items.find((p) => p.name === id);
+      b.disabled = true;
+      try {
+        const url = new URL(imageUrl(p));
+        url.searchParams.set("v", Date.now());
+        const res = await fetch(url, { cache: "reload" });
+        if (!res.ok || !res.headers.get("content-type")?.includes("image"))
+          throw Error();
+        p.reload = Date.now();
+        $("modal").close();
+        render();
+        notice("Portada recargada");
+      } catch {
+        alert("No se pudo actualizar la portada.");
+      } finally {
+        b.disabled = false;
+      }
+      return;
+    }
+    case "restoreAll":
+      pref.hidden = pref.hidden.filter(private41);
+      return updateUI();
+
     case "more":
       return more(items.find((p) => p.name === id));
     case "full":
@@ -908,6 +1109,10 @@ document.addEventListener("click", async (e) => {
     case "apply": {
       const title = $("customName").value.trim();
       if (!title) return $("customName").focus();
+      pref.annotations[id] = {
+        note: $("noteInput").value.trim(),
+        tags: tags41($("tagsInput").value),
+      };
       pref.edits[id] = {
         title,
         image: $("sample").dataset.new
@@ -949,9 +1154,23 @@ document.addEventListener("click", async (e) => {
       const title = $("folderName").value.trim();
       if (!title) return $("folderName").focus();
       if ($("folderName").dataset.id)
-        Object.assign(folder(), { title, names: checked() });
+        Object.assign(folder(), {
+          title,
+          icon: $("fIcon").value,
+          color: $("fColor").value,
+          names: [
+            ...new Set([
+              ...checked(),
+              ...folder().names.filter(
+                (n) => !items.some((p) => p.name === n && visible41(p)),
+              ),
+            ]),
+          ],
+        });
       else {
         const f = createFolder(title, checked());
+        f.icon = $("fIcon").value;
+        f.color = $("fColor").value;
         pref.folders.push(f);
         folderId = f.id;
       }
@@ -965,7 +1184,7 @@ document.addEventListener("click", async (e) => {
       }
       return;
     case "export":
-      return exportPrefs();
+      return exportOptions();
     case "import":
       $("backup").value = "";
       return $("backup").click();
@@ -993,10 +1212,7 @@ document.addEventListener("click", async (e) => {
 
     case "reset":
     case "tab":
-      tab = id || "Biblioteca";
-      window.scrollTo(0, 0);
-      category = "Todos";
-      $("search").value = "";
+      goTab(id || "Biblioteca");
       break;
     case "category":
       category = id;
@@ -1052,7 +1268,9 @@ document.addEventListener("click", async (e) => {
     case "refresh":
       return refresh(true);
     case "random":
-      const pool = filtered.filter((p) => p.name !== selfName);
+      const pool = filtered.filter(
+        (p) => p.name !== selfName && (!pref.noPrivate || !p.locked),
+      );
       if (!pool.length) return notice("No hay proyectos en esta selección.");
       {
         const p = pool[Math.floor(Math.random() * pool.length)];
@@ -1078,6 +1296,7 @@ document.addEventListener("click", async (e) => {
       return;
   }
   if (["pins", "fav", "view", "clear"].includes(act)) savePrefs();
+  if (act === "fav") warmFavorites();
   if (["fav", "pins"].includes(act)) $("modal").close();
   render();
   document
@@ -1088,25 +1307,23 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "color") {
     pref.color = e.target.value;
     theme();
-    savePrefs();
   }
 });
+document.addEventListener("change", (e) => {
+  if (e.target.id === "color") savePrefs();
+});
 $("sort").onchange = (e) => {
-  pref.sort = e.target.value;
+  if (activeFolder()) activeFolder().manual = e.target.value === "manual";
+  if (!activeFolder()?.manual) pref.sort = e.target.value;
   savePrefs();
   render();
 };
-$("search").oninput = render;
-window.addEventListener("keydown", (e) => {
-  if (
-    e.key === "/" &&
-    !$("modal").open &&
-    document.activeElement !== $("search")
-  ) {
-    e.preventDefault();
-    $("search").focus();
-  }
-});
+$("search").oninput = () => {
+  render();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(rememberQuery, 1200);
+};
+let searchTimer;
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   installEvent = e;
@@ -1136,12 +1353,15 @@ async function checkVersion(stamp) {
   if (res.headers.has("X-Offline")) return;
   const html = new DOMParser().parseFromString(await res.text(), "text/html");
   const next = html.querySelector('meta[name="app-version"]')?.content;
-  if (next && next !== version) {
-    const dest = new URL(location.href);
-    if (dest.searchParams.get("update") !== next) {
-      dest.searchParams.set("update", next);
-      location.replace(dest.href);
-    }
+  if (next && next !== version && /^\d+\.\d+$/.test(next)) {
+    const el = $("release41");
+    el.hidden = false;
+    el.textContent = "Versión " + next + " disponible · Actualizar";
+    el.onclick = () => {
+      const url = new URL(location.href);
+      url.searchParams.set("update", next);
+      location.replace(url.href);
+    };
   }
 }
 const limited = () => read("retry", 0) > Date.now();
@@ -1160,6 +1380,7 @@ function checkResponse(res) {
   throw Error("GitHub " + res.status);
 }
 async function refresh(manual = false) {
+  if (!booted) return;
   if (busy) {
     pendingManual ||= manual;
     return;
@@ -1204,7 +1425,7 @@ async function refresh(manual = false) {
     if (local) throw Error();
     if (limited())
       return syncStatus(false, "Catálogo guardado · " + limitMessage());
-    if (!manual && cached?.key === key && Date.now() - cached.time < 120000) {
+    if (!manual && cached?.key === key && Date.now() - cached.time < 300000) {
       if (renderedRows !== JSON.stringify(cached.rows)) data(cached.rows);
       return syncStatus(
         true,
@@ -1283,8 +1504,8 @@ document.addEventListener("change", (e) => {
 $("size").oninput = (e) => {
   pref.size = Number(e.target.value);
   $("grid").style.setProperty("--card", pref.size + "px");
-  savePrefs();
 };
+$("size").onchange = () => savePrefs();
 $("mobileCats").onchange = (e) => {
   category = e.target.value;
   render();
@@ -1304,7 +1525,8 @@ function syncStatus(ok, text, time) {
 window.addEventListener("storage", (e) => {
   if (!e.newValue) return;
   try {
-    if (e.key === "sj3-prefs") {
+    if (e.key === "sj3-changed") return sync41();
+    if (e.key === "sj3-prefs" && !db41) {
       Object.assign(pref, validatePrefs(JSON.parse(e.newValue)));
       theme();
       folderId = folder()?.id || pref.folders[0]?.id;
@@ -1366,8 +1588,6 @@ if ("serviceWorker" in navigator)
   navigator.serviceWorker
     .register("./sw.js", { updateViaCache: "none" })
     .catch(() => notice("Modo sin conexión no disponible"));
-refresh();
-
 document.addEventListener(
   "load",
   (e) => {

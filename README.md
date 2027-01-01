@@ -1,8 +1,18 @@
-# Mis páginas · 4.0
+# Mis páginas · 4.1
 
 [Biblioteca de SandovalJon](https://sandovaljon.github.io/mis-paginas/)
 
 Sitio estático para GitHub Pages. Para probarlo desde la raíz del repositorio ejecuta `python -m http.server 8080` y abre http://localhost:8080/. La carga de los archivos JSON requiere HTTP.
+
+## Novedades de la 4.1
+
+Los tres botones junto al contador abren filtros avanzados, selección múltiple y deshacer. Al organizar una carpeta, su orden manual es independiente del orden de la biblioteca. Haz clic derecho o mantén pulsada una tarjeta para ver las acciones. En el móvil, desliza en horizontal para cambiar de pestaña, junta o separa dos dedos para cambiar la densidad de la cuadrícula y mantén pulsado antes de arrastrar.
+
+Las novedades se conservan hasta marcarlas como vistas. Los filtros combinan palabras, etiquetas, estado, favoritos, fecha y proyectos fijados. En Ajustes puedes personalizar el fondo, la visibilidad de datos, los atajos y los colores. El modo discreto oculta tarjetas marcadas como privadas en este navegador. No sustituye los permisos de acceso de cada sitio.
+
+La primera carga migra las preferencias locales de la versión 4.0 a IndexedDB. Se conservan hasta seis copias de preferencias anteriores en el navegador, con sus notas, imágenes e historial. El panel Espacio y copias permite eliminarlas o restaurarlas. Renueva la caché sin borrar la configuración. Borrar los datos del sitio desde el navegador sí puede quitar también las copias. Para conservarlas fuera del navegador usa la exportación selectiva. La importación 4.1 reemplaza solo las secciones incluidas. También se admiten exportaciones completas de la 4.0.
+
+La precarga opcional solicita al navegador hasta tres documentos de favoritos públicos y sus miniaturas. La biblioteca consulta datos recientes de otras pestañas antes de llamar a GitHub. Al detectar una versión nueva muestra un aviso para instalarla cuando quieras. Las preferencias solo se comparten entre pestañas del mismo perfil y origen.
 
 ## Biblioteca 4.0
 

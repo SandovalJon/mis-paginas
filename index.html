@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="app-version" content="4.0" />
+    <meta name="app-version" content="4.1" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Mis páginas · SandovalJon</title>
     <meta name="theme-color" content="#10111a" />
@@ -14,9 +14,10 @@
     <link rel="icon" href="icon-192.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="stylesheet" href="css/all.min.css" />
-    <link rel="stylesheet" href="style.css?v=4.0" />
+    <link rel="stylesheet" href="style.css?v=4.1" />
     <script defer src="qr.js"></script>
-    <script defer src="app.js?v=4.0"></script>
+    <script defer src="app.js?v=4.1"></script>
+    <script defer src="library.js?v=4.1"></script>
   </head>
   <body>
     <header>
@@ -48,6 +49,10 @@
       <div class="toolbar">
         <h1 id="heading">Biblioteca</h1>
         <span id="count" aria-live="polite"></span>
+        <div class="quick41">
+          <button id="filter41"></button><button id="select41"></button
+          ><button id="undo41"></button>
+        </div>
         <div class="controls">
           <label class="sizer" title="Tamaño de tarjetas"
             ><i class="fa-solid fa-image"></i
@@ -73,6 +78,7 @@
         </div>
       </div>
       <div id="categories"></div>
+      <div id="batch41"></div>
       <section id="grid" aria-label="Proyectos"></section>
       <footer>
         <span id="status" role="status">Cargando…</span
@@ -81,9 +87,10 @@
           target="_blank"
           rel="noopener"
           >Repositorios ↗</a
-        ><span>Mis páginas · v4.0</span>
+        ><span>Mis páginas · v4.1</span>
       </footer>
     </main>
+    <button id="up41" hidden></button><button id="release41" hidden></button>
     <dialog id="stage"></dialog>
     <dialog id="modal"></dialog>
     <div id="toast" role="status"></div>
