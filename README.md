@@ -1,8 +1,18 @@
-# Mis páginas · 3.0
+# Mis páginas · 4.0
 
 [Biblioteca de SandovalJon](https://sandovaljon.github.io/mis-paginas/)
 
 Sitio estático para GitHub Pages. Para probarlo desde la raíz del repositorio ejecuta `python -m http.server 8080` y abre http://localhost:8080/. La carga de los archivos JSON requiere HTTP.
+
+## Biblioteca 4.0
+
+El menú de tres puntos de cada tarjeta permite personalizar el nombre y la portada, añadir el proyecto a carpetas, ocultarlo, moverlo o comparar revisiones. En escritorio se puede arrastrar una tarjeta sobre otra de su mismo grupo de fijación. El control junto al selector de orden modifica el tamaño de las tarjetas. En móvil, abre el menú superior y Ajustes para activar dos columnas.
+
+Las ediciones son locales. Ajustes permite recuperar proyectos ocultos y exportar o importar un JSON con las preferencias, las imágenes, el historial y las carpetas. No publiques ese archivo. La opción de renovar la caché conserva estas preferencias. El candado indica que el proyecto tiene su propio control de acceso. El modo de pantalla completa depende de que el navegador y el proyecto permitan incrustarlo. Siempre se ofrece abrirlo en otra pestaña.
+
+La biblioteca conserva las tarjetas sin cambios al actualizarse y sincroniza los datos entre pestañas del mismo navegador. Las consultas automáticas reutilizan durante dos minutos una lista reciente. El botón de actualizar solicita datos nuevos si hay cuota disponible. Si se agota, se indica la hora de reanudación y se conserva el catálogo guardado.
+
+Cuando una versión no está disponible, se indica la revisión de GitHub o la fecha. El selector de comparación utiliza hasta 20 revisiones. El resumen requiere acceso a la API. El enlace de diferencias abre GitHub directamente. El flujo diario ejecuta también `node scripts/history.mjs` con GitHub CLI y conserva fechas e identificadores públicos en `revisions.json`.
 
 ## Personalización
 
@@ -10,7 +20,7 @@ Edita `config.json` y conserva los nombres exactos de los repositorios.
 
 - `exclude` oculta los repositorios indicados. Incluye aquí cualquier proyecto que no deba aparecer. La lista es pública. El acceso debe protegerse en cada proyecto.
 - `show` muestra un proyecto aunque su descripción diga que es privado o pida iniciar sesión. No se captura: necesita `cover` manual, en `portadas/`.
-- `featured` define el orden del carrusel.
+- El carrusel permanece desactivado. La portada del propio índice es una ilustración local.
 - `projects` permite asignar un título, una descripción, varias categorías, un icono de Font Awesome Solid y una portada opcional mediante `cover`. Para portadas manuales usa una ruta propia fuera de `covers/`.
 - Las categorías admitidas son Juegos, 3D, Herramientas, Audio, Historias y Experimentos.
 

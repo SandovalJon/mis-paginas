@@ -1,9 +1,10 @@
-const CACHE = "mis-paginas-v3.3-1";
+const CACHE = "mis-paginas-v4.0-1";
 const shell = [
   "./",
   "index.html",
   "config.json",
   "catalog.json",
+  "revisions.json",
   "style.css",
   "app.js",
   "qr.js",
@@ -54,6 +55,7 @@ self.addEventListener("fetch", (event) => {
     "app.js",
     "style.css",
     "catalog.json",
+    "revisions.json",
     "config.json",
     "manifest.webmanifest",
   ].includes(path);
@@ -67,6 +69,15 @@ self.addEventListener("fetch", (event) => {
       try {
         if (core && !url.searchParams.has("sync"))
           url.searchParams.set("sync", Date.now());
+        if (!core && url.searchParams.has("v")) {
+          const cached = await cache.match(key.href);
+          if (
+            cached &&
+            new URL(cached.url).searchParams.get("v") ===
+              url.searchParams.get("v")
+          )
+            return cached;
+        }
         const response = await fetch(url.href, {
           cache: core || url.searchParams.has("v") ? "no-store" : "default",
           signal: AbortSignal.timeout(8000),
@@ -81,6 +92,30 @@ self.addEventListener("fetch", (event) => {
         const headers = new Headers(saved.headers);
         headers.set("X-Offline", "1");
         return new Response(saved.body, { headers });
+      }
+    })(),
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data !== "renew") return;
+  event.waitUntil(
+    (async () => {
+      try {
+        const cache = await caches.open(CACHE);
+        const old = await cache.keys();
+        await cache.addAll(
+          shell.map((path) => new Request(path, { cache: "reload" })),
+        );
+        const keep = new Set(
+          shell.map((path) => new URL(path, self.registration.scope).href),
+        );
+        await Promise.all(
+          old.filter((r) => !keep.has(r.url)).map((r) => cache.delete(r)),
+        );
+        event.ports[0].postMessage(true);
+      } catch {
+        event.ports[0].postMessage(false);
       }
     })(),
   );

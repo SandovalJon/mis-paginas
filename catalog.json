@@ -4,6 +4,7 @@
     "description": "Página comparativa Babylon.js vs Three.js",
     "created_at": "2026-12-16T17:23:46Z",
     "pushed_at": "2026-12-17T04:36:51Z",
+    "revision": "eb45c62",
     "status": 200,
     "title": "Babylon.js vs Three.js",
     "cover": true
@@ -13,6 +14,7 @@
     "description": null,
     "created_at": "2026-12-28T05:43:05Z",
     "pushed_at": "2026-12-28T16:08:01Z",
+    "revision": "176837b",
     "status": 200,
     "title": "Cortador de Videos",
     "cover": true
@@ -22,6 +24,7 @@
     "description": "Dise 3D: visor interactivo",
     "created_at": "2026-12-26T04:33:35Z",
     "pushed_at": "2026-12-29T05:01:47Z",
+    "revision": "8314656",
     "status": 200,
     "title": "Dise 3D",
     "cover": true
@@ -31,42 +34,75 @@
     "description": "Esmeralda V31 · Visor 3D sin conexión con instalación guiada, expresiones y doce movimientos",
     "created_at": "2026-12-21T04:32:22Z",
     "pushed_at": "2026-12-26T01:03:47Z",
+    "revision": "5d04898",
     "status": 200,
     "title": "Dise y Desi · V48",
-    "cover": true
+    "cover": true,
+    "version": "v48"
+  },
+  {
+    "name": "generador-de-series",
+    "description": "Generador de números de serie infinitos con formato 00009-2104910780a",
+    "created_at": "2026-12-27T01:47:56Z",
+    "pushed_at": "2026-12-27T19:42:38Z",
+    "revision": "db8868d",
+    "status": 200,
+    "title": "Generador de Números de Serie"
   },
   {
     "name": "hora-muerta",
     "description": "Juego de zombies en el navegador: aguanta hasta que amanece",
     "created_at": "2026-12-29T17:41:43Z",
     "pushed_at": "2026-12-29T19:04:09Z",
+    "revision": "8ca3452",
     "status": 200,
     "title": "Hora Muerta",
     "cover": true
+  },
+  {
+    "name": "jade",
+    "description": null,
+    "created_at": "2026-12-27T03:14:25Z",
+    "pushed_at": "2026-12-27T18:22:29Z",
+    "revision": "1180522",
+    "status": 200,
+    "title": ""
   },
   {
     "name": "marea-3d",
     "description": "Mundo 3D donde arrastras la luna y el mar te sigue. Un solo HTML, todo por código.",
     "created_at": "2026-12-22T02:21:23Z",
     "pushed_at": "2026-12-26T22:23:34Z",
+    "revision": "1ee3c5a",
     "status": 200,
-    "title": "MAREA · the moon obeys",
-    "cover": true
+    "title": "MAREA · la luna obedece",
+    "cover": true,
+    "version": "v294"
   },
   {
     "name": "Metadata-WAV-Studio-by-SandovalJon",
     "description": "Edita metadatos, cambia portadas y convierte entre MP3 y WAV",
     "created_at": "2026-09-19T16:04:12Z",
     "pushed_at": "2026-12-22T02:18:25Z",
+    "revision": "e7b9b60",
     "status": 200,
     "title": "Audio Studio",
     "cover": true
+  },
+  {
+    "name": "mis-paginas",
+    "description": "Índice de los sitios publicados en GitHub Pages",
+    "created_at": "2026-10-12T16:34:15Z",
+    "pushed_at": "2027-01-01T04:38:55Z",
+    "status": 200,
+    "title": "Mis páginas · SandovalJon"
   },
   {
     "name": "nuevo-reproductor-de-musica",
     "description": null,
     "created_at": "2026-11-17T14:29:45Z",
     "pushed_at": "2026-12-12T21:41:17Z",
+    "revision": "b16d025",
     "status": 200,
     "version": "v4.95",
     "title": "Sonando",
@@ -77,55 +113,39 @@
     "description": "Página del Proyecto 001",
     "created_at": "2026-12-26T15:38:39Z",
     "pushed_at": "2026-12-26T22:28:46Z",
+    "revision": "3e24e1d",
     "status": 200,
     "title": "Ondario DAW",
     "cover": true
   },
   {
+    "name": "ruleta-de-persos",
+    "description": "Ruleta de persos de Sando — de 5 en 5, sin repetir",
+    "created_at": "2026-12-29T20:40:40Z",
+    "pushed_at": "2026-12-31T15:08:56Z",
+    "revision": "fc22e02",
+    "status": 200,
+    "title": "Ruleta de persos — sin repetir"
+  },
+  {
     "name": "sala-blanca",
     "description": "Página privada",
     "created_at": "2026-12-27T01:15:10Z",
-    "pushed_at": "2026-12-31T04:38:55Z",
+    "pushed_at": "2026-12-31T20:27:49Z",
+    "revision": "0d7fe88",
     "status": 200,
-    "title": "La sala blanca",
-    "cover": false
+    "title": "Sala privada",
+    "version": "v7.3"
   },
   {
     "name": "ytmp3",
     "description": "Descarga playlists de YouTube Music como MP3, en tu propia PC. Uso personal, local y de código abierto.",
     "created_at": "2026-11-06T17:09:56Z",
     "pushed_at": "2026-12-26T20:22:05Z",
+    "revision": "6cbbc77",
     "status": 200,
     "version": "v1.4.0",
     "title": "YTMusic → MP3 · Descarga tus playlists en tu propia PC",
     "cover": true
-  },
-  {
-    "name": "jade",
-    "description": "Visor 3D de Jade",
-    "created_at": "2026-12-27T03:14:25Z",
-    "pushed_at": "2026-12-27T03:14:33Z",
-    "status": 200
-  },
-  {
-    "name": "generador-de-series",
-    "description": "Generador de números de serie infinitos con formato 00009-2104910780a",
-    "created_at": "2026-12-27T01:47:56Z",
-    "pushed_at": "2026-12-27T01:52:36Z",
-    "status": 200
-  },
-  {
-    "name": "ruleta-de-persos",
-    "description": "Ruleta de persos de Sando — de 5 en 5, sin repetir",
-    "created_at": "2026-12-29T20:40:40Z",
-    "pushed_at": "2026-12-31T14:48:00Z",
-    "status": 200
-  },
-  {
-    "name": "mis-paginas",
-    "description": "Índice de los sitios publicados en GitHub Pages",
-    "created_at": "2026-10-12T16:34:15Z",
-    "pushed_at": "2026-12-31T16:27:09Z",
-    "status": 200
   }
 ]

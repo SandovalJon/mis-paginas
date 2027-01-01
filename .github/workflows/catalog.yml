@@ -26,7 +26,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add catalog.json covers
+          node scripts/history.mjs
+          git add catalog.json revisions.json covers
           git diff --cached --quiet && exit 0
           git commit -m "Actualizar enlaces y portadas"
           gh auth setup-git

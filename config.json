@@ -13,7 +13,8 @@
       ],
       "description": "Una sala 3D en primera persona con piscina, canicas y música. Se entra con cuenta autorizada.",
       "icon": "door-open",
-      "cover": "portadas/sala-blanca.jpg"
+      "cover": "portadas/sala-blanca.jpg",
+      "restricted": true
     },
     "marea-3d": {
       "title": "Marea 3D",
@@ -104,7 +105,9 @@
         "Experimentos"
       ],
       "description": "Visor 3D de Jade.",
-      "icon": "gem"
+      "icon": "gem",
+      "cover": "portadas/jade.svg",
+      "restricted": true
     },
     "generador-de-series": {
       "title": "Generador de series",
@@ -112,7 +115,9 @@
         "Herramientas"
       ],
       "description": "Generador de números de serie infinitos con formato 00009-2104910780a.",
-      "icon": "hashtag"
+      "icon": "hashtag",
+      "cover": "portadas/generador-de-series.svg",
+      "restricted": true
     },
     "ruleta-de-persos": {
       "title": "Ruleta de persos",
@@ -120,7 +125,9 @@
         "Herramientas"
       ],
       "description": "Ruleta de persos de Sando: de 5 en 5, sin repetir.",
-      "icon": "rotate"
+      "icon": "rotate",
+      "cover": "portadas/ruleta-de-persos.svg",
+      "restricted": true
     },
     "mis-paginas": {
       "title": "Mis Páginas",
@@ -128,7 +135,8 @@
         "Herramientas"
       ],
       "description": "Índice de los sitios publicados en GitHub Pages.",
-      "icon": "list"
+      "icon": "list",
+      "cover": "portadas/mis-paginas.svg"
     }
   }
 }

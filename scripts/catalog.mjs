@@ -40,6 +40,21 @@ async function worker() {
     const item = queue.shift(),
       { name } = item,
       prev = old.find((x) => x.name === name);
+    if (name !== "mis-paginas") {
+      if (prev?.pushed_at === item.pushed_at && prev.revision)
+        item.revision = prev.revision;
+      else
+        try {
+          const revision = await fetch(
+            "https://api.github.com/repos/SandovalJon/" +
+              name +
+              "/commits/HEAD",
+            { signal: AbortSignal.timeout(10000) },
+          );
+          if (revision.ok)
+            item.revision = (await revision.json()).sha.slice(0, 7);
+        } catch {}
+    }
     const file = "covers/" + name + ".jpg",
       url = "https://sandovaljon.github.io/" + name + "/";
     const page = await browser.newPage({
@@ -58,7 +73,27 @@ async function worker() {
           /(?:GAME_VERSION|APP_VERSION)\s*=\s*['"]v?([0-9.]+)|class="version"[^>]*>v?([0-9.]+)/i,
         );
         if (version) item.version = "v" + (version[1] || version[2]);
-        if (config.show?.includes(name)) {
+        const label = (await page.title()).match(/\bv(\d+(?:\.\d+)*)\b/i);
+        if (label) item.version = "v" + label[1];
+        try {
+          const response = await fetch(url + "version.json", {
+            signal: AbortSignal.timeout(5000),
+          });
+          if (response.ok) {
+            const json = await response.json();
+            const published = String(json.version ?? json.v ?? "");
+            if (/^v?\d+(?:\.\d+){0,4}$/i.test(published))
+              item.version = "v" + published.replace(/^v/i, "");
+          }
+        } catch {}
+        if (name === "mis-paginas" && prev) {
+          item.pushed_at = prev.pushed_at;
+        }
+        if (
+          config.show?.includes(name) ||
+          config.projects[name]?.restricted ||
+          name === "mis-paginas"
+        ) {
           // Pide cuenta y se muestra a propósito: portada manual, sin captura
           item.title = (await page.title()).slice(0, 120);
           continue;

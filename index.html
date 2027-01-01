@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="app-version" content="3.3" />
+    <meta name="app-version" content="4.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Mis páginas · SandovalJon</title>
     <meta name="theme-color" content="#10111a" />
@@ -14,9 +14,9 @@
     <link rel="icon" href="icon-192.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="stylesheet" href="css/all.min.css" />
-    <link rel="stylesheet" href="style.css?v=3.3" />
+    <link rel="stylesheet" href="style.css?v=4.0" />
     <script defer src="qr.js"></script>
-    <script defer src="app.js?v=3.3"></script>
+    <script defer src="app.js?v=4.0"></script>
   </head>
   <body>
     <header>
@@ -31,21 +31,36 @@
           ><input
             type="search"
             id="search"
+            list="suggestions"
+            autocomplete="off"
             placeholder="Buscar proyectos…"
             aria-label="Buscar proyectos"
           /><kbd>/</kbd></label
         >
+        <datalist id="suggestions"></datalist>
         <div id="tools"></div>
       </div>
     </header>
     <main class="wrap">
-      <section id="hero" aria-label="Destacados"></section>
+      <div id="pull" role="status"></div>
       <nav id="tabs" aria-label="Colecciones"></nav>
+      <div id="folderBar"></div>
       <div class="toolbar">
         <h1 id="heading">Biblioteca</h1>
         <span id="count" aria-live="polite"></span>
         <div class="controls">
-          <select id="sort" aria-label="Ordenar por">
+          <label class="sizer" title="Tamaño de tarjetas"
+            ><i class="fa-solid fa-image"></i
+            ><input
+              type="range"
+              min="235"
+              max="440"
+              step="5"
+              id="size"
+              aria-label="Tamaño de tarjetas" /></label
+          ><select id="mobileCats" aria-label="Filtrar categoría"></select
+          ><select id="sort" aria-label="Ordenar por">
+            <option value="manual">Orden manual</option>
             <option value="recent">Últimos cambios</option>
             <option value="old">Cambios más antiguos</option>
             <option value="new">Nuevos primero</option>
@@ -66,9 +81,10 @@
           target="_blank"
           rel="noopener"
           >Repositorios ↗</a
-        ><span>Mis páginas · v3.3</span>
+        ><span>Mis páginas · v4.0</span>
       </footer>
     </main>
+    <dialog id="stage"></dialog>
     <dialog id="modal"></dialog>
     <div id="toast" role="status"></div>
   </body>
