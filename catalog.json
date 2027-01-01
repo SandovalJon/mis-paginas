@@ -36,9 +36,9 @@
     "pushed_at": "2026-12-26T01:03:47Z",
     "revision": "5d04898",
     "status": 200,
+    "version": "v48",
     "title": "Dise y Desi · V48",
-    "cover": true,
-    "version": "v48"
+    "cover": true
   },
   {
     "name": "generador-de-series",
@@ -66,6 +66,7 @@
     "pushed_at": "2026-12-27T18:22:29Z",
     "revision": "1180522",
     "status": 200,
+    "cover": false,
     "title": ""
   },
   {
@@ -75,9 +76,9 @@
     "pushed_at": "2026-12-26T22:23:34Z",
     "revision": "1ee3c5a",
     "status": 200,
+    "version": "v294",
     "title": "MAREA · la luna obedece",
-    "cover": true,
-    "version": "v294"
+    "cover": true
   },
   {
     "name": "Metadata-WAV-Studio-by-SandovalJon",
@@ -134,8 +135,8 @@
     "pushed_at": "2026-12-31T20:27:49Z",
     "revision": "0d7fe88",
     "status": 200,
-    "title": "Sala privada",
-    "version": "v7.3"
+    "version": "v7.3",
+    "title": "Sala privada"
   },
   {
     "name": "ytmp3",
