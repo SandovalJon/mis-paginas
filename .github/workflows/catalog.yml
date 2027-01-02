@@ -2,7 +2,7 @@ name: Revisar enlaces y portadas
 on:
   workflow_dispatch:
   schedule:
-    - cron: '21 6 * * *'
+    - cron: '21 */4 * * *'
 permissions:
   contents: write
 concurrency: catalogo

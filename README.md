@@ -1,8 +1,16 @@
-# Mis páginas · 4.2
+# Mis páginas · 4.3
 
 [Biblioteca de SandovalJon](https://sandovaljon.github.io/mis-paginas/)
 
 Sitio estático para GitHub Pages. Para probarlo desde la raíz del repositorio ejecuta `python -m http.server 8080` y abre http://localhost:8080/. La carga de los archivos JSON requiere HTTP.
+
+## Novedades de la 4.3
+
+Abre Mi biblioteca desde la esquina superior izquierda. Los espacios filtran una misma colección. Los perfiles usan bases de datos independientes en el navegador y comparten el catálogo público. El panel de administración reúne actividad, mantenimiento, apariencia, rendimiento y privacidad. Arrastra una imagen sobre una tarjeta para cambiar su portada. En Opciones puedes asignar un estado, valorar el proyecto y escribir su registro de cambios.
+
+El PIN limita la navegación por la interfaz. No protege enlaces públicos. El cifrado opcional protege los datos de la biblioteca y las copias locales en IndexedDB mediante AES-GCM. El catálogo, la caché pública, el nombre del perfil y los archivos exportados por separado quedan fuera. Guarda la clave de recuperación fuera del dispositivo. Si se borra el almacenamiento del navegador, necesitas una copia exportada. Las exportaciones 4.3 incluyen una suma SHA-256 para detectar daños. Activa una contraseña en la exportación para proteger su contenido.
+
+El control programado de enlaces se solicita cada cuatro horas. Las portadas automáticas se vuelven a capturar si cambió el proyecto o falta su imagen. El botón Actualizar fuerza una consulta cuando GitHub lo permite.
 
 ## Novedades de la 4.2
 
@@ -36,7 +44,7 @@ Las ediciones son locales. Ajustes permite recuperar proyectos ocultos y exporta
 
 La biblioteca conserva las tarjetas sin cambios al actualizarse y sincroniza los datos entre pestañas del mismo navegador. Las consultas automáticas reutilizan durante dos minutos una lista reciente. El botón de actualizar solicita datos nuevos si hay cuota disponible. Si se agota, se indica la hora de reanudación y se conserva el catálogo guardado.
 
-Cuando una versión no está disponible, se indica la revisión de GitHub o la fecha. El selector de comparación utiliza hasta 20 revisiones. El resumen requiere acceso a la API. El enlace de diferencias abre GitHub directamente. El flujo diario ejecuta también `node scripts/history.mjs` con GitHub CLI y conserva fechas e identificadores públicos en `revisions.json`.
+Cuando una versión no está disponible, se indica la revisión de GitHub o la fecha. El selector de comparación utiliza hasta 20 revisiones. El resumen requiere acceso a la API. El enlace de diferencias abre GitHub directamente. El flujo programado ejecuta también `node scripts/history.mjs` con GitHub CLI y conserva fechas e identificadores públicos en `revisions.json`.
 
 ## Personalización
 
@@ -56,7 +64,7 @@ Los favoritos, los proyectos fijados, los cambios desde la visita anterior, las 
 
 ## Mantenimiento
 
-El flujo de GitHub Actions «Revisar enlaces y portadas» se programa a diario a las 06:21 UTC y admite ejecución manual. Comprueba las respuestas HTTP, actualiza los metadatos de `catalog.json` y captura los proyectos nuevos o modificados con Chromium sin sesión. Un estado 200 solo confirma la respuesta del servidor. Revisa las capturas después de cambios importantes.
+El flujo de GitHub Actions «Revisar enlaces y portadas» se programa cada cuatro horas en el minuto 21 UTC y admite ejecución manual. Comprueba las respuestas HTTP, actualiza los metadatos de `catalog.json` y captura los proyectos nuevos o modificados con Chromium sin sesión. Un estado 200 solo confirma la respuesta del servidor. Revisa las capturas después de cambios importantes.
 
 Para regenerar el catálogo localmente, instala Playwright 1.66.1 con npm y Chrome, y ejecuta `node scripts/catalog.mjs`. La variable RECAPTURE permite forzar la captura de un repositorio concreto. La carpeta `covers/` es automática.
 

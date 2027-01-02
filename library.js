@@ -56,6 +56,21 @@ const extras = {
 };
 const groups41 = {
   display: [
+    "brand",
+    "logo",
+    "font",
+    "scale",
+    "edge",
+    "power",
+    "welcome",
+    "depth",
+    "motion",
+    "autoColor",
+    "trim",
+    "hints",
+    "oneHand",
+    "floating",
+    "columns",
     "design",
     "glass",
     "shadow",
@@ -82,9 +97,18 @@ const groups41 = {
     "hideVersion",
     "hideDescription",
   ],
-  org: ["hiddenAt", "order", "pins", "fav", "folders", "hidden"],
+  org: [
+    "spaces",
+    "external",
+    "hiddenAt",
+    "order",
+    "pins",
+    "fav",
+    "folders",
+    "hidden",
+  ],
   images: ["edits", "accentMap"],
-  notes: ["annotations"],
+  notes: ["annotations", "labels43"],
   activity: ["stats42", "visits", "queries", "seen"],
 };
 const groupNames = {
@@ -149,17 +173,26 @@ let db41,
   restorePosition = true;
 const clone = structuredClone.bind(window);
 async function readState() {
+  if (vaultKey) return plain43(await get43(db41, "current"));
   await loadAssets();
   return new Promise((resolve, reject) => {
     const req = db41
       .transaction("library")
       .objectStore("library")
       .get("current");
-    req.onsuccess = () => resolve(expand42(req.result));
+    req.onsuccess = () => {
+      if (req.result?.iv) {
+        location.reload();
+        return;
+      }
+      resolve(expand42(req.result));
+    };
     req.onerror = () => reject(req.error);
   });
 }
 function persist41(next, old) {
+  if (vaultBusy) return false;
+  if (vaultKey) return secureSave(next, old, committed);
   return persist42(next, old);
 }
 function save41(remember = true) {
@@ -185,20 +218,35 @@ function undo41() {
   stepHistory(false);
 }
 async function boot41() {
-  Object.assign(pref, clone(extras), clone(defaults42));
+  Object.assign(
+    pref,
+    clone(extras),
+    clone(defaults42),
+    clone(workspaceDefaults),
+  );
   if (!read("start41", null)) save("start41", new Date(previous).toISOString());
   try {
     db41 = await new Promise((resolve, reject) => {
-      const r = indexedDB.open("sandoval-library-41", 1);
+      const r = indexedDB.open(database43, 1);
       r.onupgradeneeded = () => r.result.createObjectStore("library");
       r.onsuccess = () => resolve(r.result);
       r.onerror = () => reject(r.error);
     });
     const existing = await readState();
     if (existing) Object.assign(pref, validatePrefs(existing));
-    else persist41(clone(pref), read("prefs", null) ? clone(pref) : null);
+    else {
+      const old = read("prefs", null);
+      if (old) Object.assign(pref, validatePrefs({ ...pref, ...old }));
+      persist41(clone(pref), old ? clone(pref) : null);
+    }
   } catch {
+    if (vaultKey || vaultMeta)
+      return alert("No se pudo leer el perfil cifrado.");
     db41 = null;
+    try {
+      const old = read("prefs", null);
+      if (old) Object.assign(pref, validatePrefs({ ...pref, ...old }));
+    } catch {}
     notice("Almacenamiento limitado. Se usará la memoria local del navegador.");
   }
   committed = clone(pref);
@@ -222,7 +270,9 @@ async function sync41() {
   redraw41();
 }
 const visible41 = (p) =>
-  !pref.hidden.includes(p.name) && !(pref.discreet && p.locked);
+  (!space43() || space43().names.includes(p.name)) &&
+  !pref.hidden.includes(p.name) &&
+  !(pref.discreet && p.locked);
 const private41 = (n) =>
   pref.discreet && items.some((p) => p.name === n && p.locked);
 const notes41 = (n) => pref.annotations[n] || { tags: [], note: "" };
@@ -236,7 +286,7 @@ const tags41 = (v) =>
     ),
   ].slice(0, 24);
 const activeFolder = () =>
-  !globalMode && tab === "Carpetas" ? folder() : null;
+  !closed43(folderId) && !globalMode && tab === "Carpetas" ? folder() : null;
 const ordering = () =>
   activeFolder()?.sort || (activeFolder()?.manual ? "manual" : pref.sort);
 function sort41(names) {
@@ -453,8 +503,8 @@ function decorate41() {
 function batchMenu() {
   dialog(
     "Selección · " + selected.size,
-    `<div class="choices">${action("mass", "star", "Añadir a favoritos", "fav")}${action("mass", "minus", "Quitar de favoritos", "unfav")}${action("mass", "thumbtack", "Fijar", "pins")}${action("mass", "thumbtack", "Desfijar", "unpins")}${action("mass", "eye-slash", "Ocultar", "hide")}${action("mass", "check", "Marcar como vistos", "seen")}</div>
- <label>Carpeta<select id="batchFolder">${opts([["", "Nueva carpeta"], ...pref.folders.filter((f) => !f.rule).map((f) => [f.id, path42(f)])], "")}</select></label><input id="batchName" placeholder="Nombre si es nueva" maxlength="36">${action("mass", "folder-plus", "Añadir a carpeta", "folder")}
+    `<div class="choices">${action("openMany", "arrow-up-right-from-square", "Abrir selección")}${action("mass", "star", "Añadir a favoritos", "fav")}${action("mass", "minus", "Quitar de favoritos", "unfav")}${action("mass", "thumbtack", "Fijar", "pins")}${action("mass", "thumbtack", "Desfijar", "unpins")}${action("mass", "eye-slash", "Ocultar", "hide")}${action("mass", "check", "Marcar como vistos", "seen")}</div>
+ <label>Carpeta<select id="batchFolder">${opts([["", "Nueva carpeta"], ...pref.folders.filter((f) => !closed43(f.id) && !f.rule).map((f) => [f.id, path42(f)])], "")}</select></label><input id="batchName" placeholder="Nombre si es nueva" maxlength="36">${action("mass", "folder-plus", "Añadir a carpeta", "folder")}
  <input id="batchTag" maxlength="150" placeholder="Etiquetas separadas por comas">${action("mass", "tags", "Añadir etiquetas", "tag")}`,
   );
 }
@@ -591,20 +641,27 @@ async function download41() {
     return alert(
       "Las contraseñas deben coincidir y tener al menos 10 caracteres.",
     );
-  const payload = { format: "sandoval-4.2", parts, preferences };
+  const payload = { format: "sandoval-4.3", parts, preferences };
+  payload.digest = await digest43(payload);
   const blob = pass ? await backupCrypt(payload, pass) : payload;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([JSON.stringify(blob)], { type: "application/json" }),
   );
-  a.download = "Mis-paginas-4.2" + (pass ? "-cifrada" : "") + ".json";
+  a.download = "Mis-paginas-4.3" + (pass ? "-cifrada" : "") + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 async function storage41() {
   dialog("Espacio y copias", '<p id="usage41">Calculando…</p>');
   const marker = $("usage41");
-  const rows = items.filter((p) => p.image && !private41(p.name));
+  const rows = items.filter(
+    (p) =>
+      p.image &&
+      !private41(p.name) &&
+      !(p.locked && pref.hideCovers) &&
+      !p.image.startsWith("data:image/svg"),
+  );
   let saved = [],
     cacheSize = 0;
   if (db41) {
@@ -637,9 +694,13 @@ async function storage41() {
   } catch {}
   if (!marker.isConnected) return;
   const backupBytes = bytes(saved);
+  if (vaultKey)
+    saved = await Promise.all(
+      saved.map(async ([k, v]) => [k, await plain43(v)]),
+    );
   backupList = saved.map(([k, v]) => [k, expand42(v)]);
   const other = Object.keys(localStorage)
-    .filter((k) => k.startsWith("sj3-"))
+    .filter((k) => k.startsWith(prefix43))
     .reduce((v, k) => v + bytes(localStorage.getItem(k)), 0);
   dialog(
     "Espacio y copias",
@@ -731,7 +792,7 @@ function charts41(mode = "project") {
 function log41() {
   dialog(
     "Historial de versiones",
-    '<h3>4.2 · Espacio de trabajo</h3><p>Carpetas inteligentes, edición de portadas, comparación, copias cifradas y sesiones.</p><h3>4.1 · Organización y privacidad</h3><p>Orden independiente por carpeta, selección múltiple, notas, etiquetas, gestos y copias locales.</p><h3>4.0 · Biblioteca personal</h3><p>Carpetas, edición de tarjetas y comparación de versiones.</p><h3>3.3 · Actualización</h3><p>Actualización al recuperar la conexión y al volver a la pestaña.</p><h3>3.0 · Biblioteca visual</h3><p>Portadas, favoritos, filtros y modo sin conexión.</p><a target="_blank" rel="noopener" href="https://github.com/SandovalJon/mis-paginas/commits/master">Cambios en GitHub ↗</a>',
+    '<h3>4.3 · Biblioteca personal</h3><p>Perfiles, espacios, enlaces, estados, personalización y cifrado local opcional.</p><h3>4.2 · Espacio de trabajo</h3><p>Carpetas inteligentes, edición de portadas, comparación, copias cifradas y sesiones.</p><h3>4.1 · Organización y privacidad</h3><p>Orden independiente por carpeta, selección múltiple, notas, etiquetas, gestos y copias locales.</p><h3>4.0 · Biblioteca personal</h3><p>Carpetas, edición de tarjetas y comparación de versiones.</p><h3>3.3 · Actualización</h3><p>Actualización al recuperar la conexión y al volver a la pestaña.</p><h3>3.0 · Biblioteca visual</h3><p>Portadas, favoritos, filtros y modo sin conexión.</p><a target="_blank" rel="noopener" href="https://github.com/SandovalJon/mis-paginas/commits/master">Cambios en GitHub ↗</a>',
   );
 }
 function keyName(e) {
@@ -876,7 +937,8 @@ function changing41() {
     ]),
   );
   return () => {
-    if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    if (pref.power || matchMedia("(prefers-reduced-motion:reduce)").matches)
+      return;
     for (const el of $("grid").querySelectorAll("article")) {
       const from = rects.get(el.dataset.name),
         to = el.getBoundingClientRect();
@@ -948,7 +1010,11 @@ document.addEventListener(
       pref.view === "grid" &&
       e.target.closest("#grid")
     ) {
-      touch41 = { pinch: distance41(e.touches), size: pref.size };
+      touch41 = {
+        pinch: distance41(e.touches),
+        size: pref.size,
+        columns: pref.columns,
+      };
       pullY = null;
       return;
     }
@@ -973,8 +1039,14 @@ document.addEventListener(
       if (e.cancelable) e.preventDefault();
       const scale = distance41(e.touches) / t.pinch;
       if (innerWidth <= 760) {
-        if (scale < 0.88) pref.two = true;
-        else if (scale > 1.12) pref.two = false;
+        if (scale < 0.88 || scale > 1.12) {
+          pref.columns = Math.min(
+            3,
+            Math.max(1, t.columns + (scale < 0.88 ? 1 : -1)),
+          );
+          pref.two = pref.columns > 1;
+          document.documentElement.dataset.columns = String(pref.columns);
+        }
         $("grid").classList.toggle("two", pref.two);
       } else {
         pref.size = Math.max(
@@ -1069,7 +1141,7 @@ document.addEventListener(
 window.addEventListener(
   "scroll",
   () => {
-    $("up41").hidden = scrollY < 480;
+    $("up41").hidden = pref.floating === "top41" && scrollY < 480;
   },
   { passive: true },
 );
@@ -1080,13 +1152,19 @@ window.addEventListener("pagehide", () => {
 });
 const warmed = new Set();
 function warmFavorites() {
-  if (!pref.prefetch || !navigator.onLine || navigator.connection?.saveData)
+  if (
+    pref.power ||
+    !pref.prefetch ||
+    !navigator.onLine ||
+    navigator.connection?.saveData
+  )
     return;
   for (const p of items
     .filter(
       (p) =>
         pref.fav.includes(p.name) &&
         visible41(p) &&
+        !external43(p.name) &&
         !p.locked &&
         p.name !== selfName,
     )
@@ -1105,6 +1183,7 @@ function warmFavorites() {
       (p) =>
         pref.fav.includes(p.name) &&
         visible41(p) &&
+        !external43(p.name) &&
         !p.locked &&
         p.image &&
         !p.image.startsWith("data:"),
@@ -1128,5 +1207,4 @@ for (const [id, act, i, label] of [
   ["up41", "top41", "arrow-up", "Volver arriba"],
 ])
   shortcutButton($(id), act, i, label);
-start42();
-
+begin43();

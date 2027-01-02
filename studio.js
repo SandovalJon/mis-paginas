@@ -28,7 +28,7 @@ let guest = false,
   delaySave,
   activeMenu = "Apariencia";
 const allKeys = Object.keys(tabs),
-  lastView = "sj42-view";
+  lastView = profileId === "home" ? "sj42-view" : prefix43 + "view";
 const html42 = (id, body) => {
   $(id).innerHTML = body;
 };
@@ -92,7 +92,7 @@ function validate42(x, out, key, names) {
         ? "manual"
         : "recent";
   });
-  return out;
+  return validate43(x, out);
 }
 // Guardar cada imagen una vez. Las copias guardan referencias internas.
 function pack42(state, store) {
@@ -135,6 +135,7 @@ async function loadAssets() {
   });
 }
 function compactAssets() {
+  if (vaultKey) return;
   if (!db41 || guest) return;
   const st = db41.transaction("library", "readwrite").objectStore("library"),
     refs = new Set(),
@@ -176,8 +177,8 @@ function delta42(current, from, to) {
           ...to[k].filter((n) => !from[k].includes(n)),
         ]),
       ];
-    } else if (k === "folders") {
-      const byId = (a) => Object.fromEntries(a.map((f) => [f.id, f]));
+    } else if (["folders", "external", "spaces"].includes(k)) {
+      const byId = (a) => Object.fromEntries(a.map((f) => [f.id || f.name, f]));
       next[k] = Object.values(
         merge42(byId(next[k]), byId(from[k]), byId(to[k])),
       );
@@ -222,6 +223,11 @@ function persist42(next, old) {
     get = store.get("current");
   get.onsuccess = () => {
     const prior = get.result;
+    if (prior?.iv) {
+      store.transaction.abort();
+      location.reload();
+      return;
+    }
     const packed = pack42(next, store);
     const current =
       prior && previousState
@@ -250,7 +256,7 @@ function persist42(next, old) {
   tx.oncomplete = () => {
     save("changed", crypto.randomUUID());
     try {
-      localStorage.removeItem("sj3-prefs");
+      localStorage.removeItem(prefix43 + "prefs");
     } catch {}
     if (old) {
       clearTimeout(delaySave);
@@ -274,6 +280,7 @@ function saveSession() {
     y: scrollY,
     global: globalMode,
   };
+  if (vaultKey) return;
   try {
     sessionStorage.setItem(
       lastView,
@@ -293,11 +300,12 @@ function restoreView(to) {
   } catch {}
 }
 function remember42() {
+  if (vaultKey) return;
   if (guest || !pref.resume) return;
   try {
     const state = JSON.parse(
       sessionStorage.getItem(lastView) ||
-        localStorage.getItem("sj42-last") ||
+        localStorage.getItem(sessionKey43) ||
         "null",
     );
     if (!state || !allKeys.includes(state.tab)) return;
@@ -308,15 +316,17 @@ function remember42() {
   } catch {}
 }
 function sessionEnd() {
+  if (vaultKey) return;
   if (guest || locked || !historyReady) return;
   saveSession();
   try {
     if (pref.resume && !pref.discreet)
-      localStorage.setItem("sj42-last", sessionStorage.getItem(lastView));
-    else localStorage.removeItem("sj42-last");
+      localStorage.setItem(sessionKey43, sessionStorage.getItem(lastView));
+    else localStorage.removeItem(sessionKey43);
   } catch {}
 }
 function folderHas(f, p) {
+  if (closed43(f?.id)) return false;
   if (!f) return false;
   switch (f.rule) {
     case "tag":
@@ -401,6 +411,7 @@ function ruleVisibility() {
   $("modal").querySelector(".checks").hidden = !!rule;
 }
 function folderDrop(n, id) {
+  if (closed43(id)) return notice("Desbloquea la carpeta primero.");
   const f = pref.folders.find((f) => f.id === id);
   if (!f || f === folder()) return;
   if (f.rule) return notice("Esta carpeta se llena automáticamente.");
@@ -633,7 +644,7 @@ async function setPin42(remove) {
   if (!(await verifyPin(current)))
     return alert("PIN incorrecto o demasiados intentos.");
   if (remove) {
-    localStorage.removeItem("sj3-guard42");
+    localStorage.removeItem(prefix43 + "guard42");
     $("modal").close();
     return;
   }
@@ -653,6 +664,7 @@ async function setPin42(remove) {
   notice("Bloqueo activado");
 }
 function lock42() {
+  openedFolders.clear();
   if (guest || !pinConfig()) return;
   locked = true;
   stopViewer();
@@ -698,23 +710,29 @@ function startGuest() {
   document.body.classList.remove("locked42");
   $("gate").hidden = true;
   document.body.classList.add("guest42");
-  Object.assign(pref, clone(extras), clone(defaults42), {
-    fav: [],
-    hidden: [],
-    folders: [],
-    visits: {},
-    edits: {},
-    pins: [],
-    order: [],
-    size: 300,
-    color: "#9475ff",
-    theme: "dark",
-    view: "grid",
-    two: false,
-    sort: "recent",
-    discreet: true,
-    resume: false,
-  });
+  Object.assign(
+    pref,
+    clone(extras),
+    clone(defaults42),
+    clone(workspaceDefaults),
+    {
+      fav: [],
+      hidden: [],
+      folders: [],
+      visits: {},
+      edits: {},
+      pins: [],
+      order: [],
+      size: 300,
+      color: "#9475ff",
+      theme: "dark",
+      view: "grid",
+      two: false,
+      sort: "recent",
+      discreet: true,
+      resume: false,
+    },
+  );
   folderId = null;
   committed = clone(pref);
   booted = true;
@@ -749,7 +767,7 @@ function idleCheck() {
 document.addEventListener("visibilitychange", idleCheck);
 setInterval(idleCheck, 5000);
 window.addEventListener("storage", (e) => {
-  if (e.key === "sj3-guard42" && !guest) {
+  if (e.key === prefix43 + "guard42" && !guest) {
     if (e.newValue) lock42();
     else if (locked) location.reload();
   }
@@ -814,7 +832,11 @@ window.addEventListener("pagehide", () => {
 });
 function split42(p) {
   const others = items.filter(
-    (q) => visible41(q) && q.name !== p.name && q.name !== selfName,
+    (q) =>
+      visible41(q) &&
+      !external43(q.name) &&
+      q.name !== p.name &&
+      q.name !== selfName,
   );
   dialog(
     "Comparar proyectos",
@@ -1232,7 +1254,10 @@ function menu42(i = 0) {
       slider42("Sombras", "shadow", 0, 100, pref.shadow) +
       slider42("Efectos", "effects", 0, 100, pref.effects) +
       controls(
-        action("look", "image", "Fondos y tarjetas"),
+        action("look43", "palette", "Identidad y efectos") +
+          action("mobile43", "mobile", "Móvil y rendimiento") +
+          action("admin43", "gauge", "Administración") +
+          action("look", "image", "Fondos y tarjetas"),
         action("importImages", "images", "Importar portadas"),
         action(
           "two",
@@ -1280,6 +1305,7 @@ function menu42(i = 0) {
       diagnostics42() +
       action("cache", "rotate", "Renovar caché"),
     () =>
+      action("security43", "shield", "Carpetas y cifrado") +
       tip("La privacidad se configura por navegador.") +
       controls(
         action("privacy42", "lock", "PIN, bloqueo e invitado"),
@@ -1319,9 +1345,21 @@ function menu42(i = 0) {
       activeMenu +
       "</h3>" +
       pages[i]() +
-      "</div></div><p>Mis páginas · 4.2</p>",
+      "</div></div><p>Mis páginas · 4.3</p>",
   );
   $("modal").classList.add("wide42");
+  if (matchMedia("(max-width:760px)").matches) {
+    const nav = document.querySelector(".side42");
+    nav.innerHTML = field(
+      "Sección",
+      "menu43",
+      opts(
+        pageNames.map((v, j) => [String(j), v]),
+        String(i),
+      ),
+    );
+    $("menu43").onchange = (e) => menu42(+e.target.value);
+  }
   for (const k of [
     "freeze",
     "resume",
@@ -1351,7 +1389,7 @@ function menu42(i = 0) {
       adjust();
       savePrefs();
       if (k === "interval42") reschedule42();
-      if (!pref.resume) localStorage.removeItem("sj42-last");
+      if (!pref.resume) localStorage.removeItem(sessionKey43);
     };
   }
 }
@@ -1400,9 +1438,12 @@ let schedule;
 function reschedule42() {
   clearInterval(schedule);
   if (pref.interval && !guest)
-    schedule = setInterval(() => {
-      if (!locked && !document.hidden) refresh();
-    }, pref.interval * 60000);
+    schedule = setInterval(
+      () => {
+        if (!locked && !document.hidden) refresh();
+      },
+      Math.max(pref.power ? 60 : 0, pref.interval) * 60000,
+    );
 }
 async function refresh(manual = false) {
   if (!booted || locked) return;
@@ -1432,9 +1473,10 @@ function extraRender42() {
     const n = el.dataset.name,
       c = pref.accentMap[n];
     if (c) el.style.setProperty("--tone", c);
-    el.style.borderLeftColor = c || "";
+    el.style.borderLeftColor = c || el.dataset.color43 || "";
     el.draggable = !pref.freeze && tab !== "Historial";
   }
+  visual43();
   const invisible = [...selected].filter(
     (n) => !filtered.some((p) => p.name === n),
   );
@@ -1492,6 +1534,7 @@ document.addEventListener("pointerover", (e) => {
     el.contains(e.relatedTarget) ||
     selecting ||
     locked ||
+    pref.power ||
     !pref.effects ||
     innerWidth < 900
   )

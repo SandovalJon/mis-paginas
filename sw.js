@@ -1,4 +1,4 @@
-const CACHE = "mis-paginas-v4.2-1";
+const CACHE = "mis-paginas-v4.3-1";
 const shell = [
   "./",
   "index.html",
@@ -8,7 +8,10 @@ const shell = [
   "style.css",
   "app.js",
   "library.js",
+  "profiles.js",
   "studio.js",
+  "workspace.js",
+  "workspace.css",
   "studio.css",
   "qr.js",
   "css/all.min.css",
@@ -57,7 +60,10 @@ self.addEventListener("fetch", (event) => {
     "index.html",
     "app.js",
     "library.js",
+    "profiles.js",
     "studio.js",
+    "workspace.js",
+    "workspace.css",
     "studio.css",
     "style.css",
     "catalog.json",

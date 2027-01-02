@@ -15,6 +15,7 @@ const norm = (s) =>
 const icon = (i) =>
   '<i aria-hidden="true" class="fa-solid fa-' + esc(i) + '"></i>';
 const url = (n) =>
+  external43(n)?.href ||
   "https://sandovaljon.github.io/" + encodeURIComponent(n) + "/";
 const selfName = "mis-paginas";
 function button(action, i, label, id = "", active = false, show = false) {
@@ -22,14 +23,14 @@ function button(action, i, label, id = "", active = false, show = false) {
 }
 function read(k, f) {
   try {
-    return JSON.parse(localStorage.getItem("sj3-" + k)) ?? f;
+    return JSON.parse(localStorage.getItem(scoped43(k))) ?? f;
   } catch {
     return f;
   }
 }
 function save(k, v) {
   try {
-    localStorage.setItem("sj3-" + k, JSON.stringify(v));
+    localStorage.setItem(scoped43(k), JSON.stringify(v));
     return true;
   } catch {
     if (k === "prefs") {
@@ -103,7 +104,7 @@ $("tools").innerHTML =
   button("stats", "chart-simple", "Estadísticas") +
   button("settings", "gear", "Ajustes") +
   button("install", "download", "Instalar app") +
-  button("menu", "bars", "Menú");
+  button("menu", "ellipsis", "Menú");
 document
   .querySelector("[data-do=refresh]")
   .insertAdjacentHTML("afterend", '<span id="sync" role="status">…</span>');
@@ -125,21 +126,23 @@ function groups(p) {
 }
 function data(rows) {
   renderedRows = JSON.stringify(rows);
-  items = rows
+  items = [...rows, ...pref.external]
     .filter(
       (p) =>
-        !cfg.exclude.includes(p.name) &&
-        (cfg.show?.includes(p.name) ||
-          (!base.some((x) => x.name === p.name && x.hidden) &&
-            !/privad[ao]/i.test(p.description || ""))),
+        !!external43(p.name) ||
+        (!cfg.exclude.includes(p.name) &&
+          (cfg.show?.includes(p.name) ||
+            (!base.some((x) => x.name === p.name && x.hidden) &&
+              !/privad[ao]/i.test(p.description || "")))),
     )
     .map((p) => {
       const c = cfg.projects[p.name] || {},
         b = base.find((r) => r.name === p.name),
-        g = c.categories || groups(p);
+        g = p.category ? [p.category] : c.categories || groups(p);
       const title =
         pref.edits[p.name]?.title ||
         c.title ||
+        p.title ||
         b?.title ||
         p.name.replaceAll("-", " ").replace(/^./, (s) => s.toUpperCase());
       return {
@@ -149,7 +152,7 @@ function data(rows) {
         locked: !!c.restricted,
         version:
           p.name === selfName
-            ? "v4.2"
+            ? "v4.3"
             : c.version ||
               b?.version ||
               (b?.revision
@@ -161,9 +164,13 @@ function data(rows) {
           "Explora " + title + " en el navegador.",
         ico: c.icon || cats[g[0]] || "globe",
         image:
-          pref.edits[p.name]?.image ||
-          c.cover ||
-          (b?.cover ? "covers/" + p.name + ".jpg" : ""),
+          c.restricted && pref.hideCovers
+            ? privateCover43
+            : pref.edits[p.name]?.image ||
+              c.cover ||
+              (b?.cover
+                ? "covers/" + p.name + ".jpg"
+                : generated43(p.name, title)),
         bad: b && !(b.status >= 200 && b.status < 400),
         fresh:
           Date.parse(p.pushed_at) >
@@ -195,7 +202,7 @@ function cover(p, lazy = true) {
 function link(p, label) {
   return p.name === selfName
     ? `<span class="selfLink" aria-disabled="true">${label}</span>`
-    : `<a data-visit="${p.name}" href="${url(p.name)}" target="_blank" rel="noopener">${label}</a>`;
+    : `<a data-visit="${p.name}" href="${esc(url(p.name))}" target="_blank" rel="noopener">${label}</a>`;
 }
 const date = (d) =>
   new Date(d).toLocaleDateString("es", {
@@ -266,7 +273,7 @@ function card(p) {
  ${button("fav", "star", f ? "Quitar de favoritos" : "Añadir a favoritos", n, f)}
  ${pin ? '<span class="pinned">' + icon("thumbtack") + " Fijado</span>" : ""}</div>
  <div class="info"><h3>${p.locked ? '<span title="Acceso restringido" aria-label="Acceso restringido">' + icon("lock") + "</span> " : ""}${link(p, esc(p.title))}</h3>
- <p>${esc(p.desc)}</p>${metadata41(p)}<div class="meta"><span title="${date(p.pushed_at)}">${date41(p)}</span>
+ <p>${esc(p.desc)}</p>${state43(n)}${metadata41(p)}<div class="meta"><span title="${date(p.pushed_at)}">${date41(p)}</span>
  ${button("pins", "thumbtack", pin ? "Desfijar" : "Fijar", n, pin)}${button("copy", "link", "Copiar enlace", n)}${button("detail", "expand", "Vista previa y QR", n)}${button("more", "ellipsis", "Opciones de " + p.title, n)}</div></div></article>`;
 }
 // Preservar las tarjetas intactas evita recargar todas las miniaturas.
@@ -282,6 +289,9 @@ function paintGrid() {
     let el = old.get(p.name);
     const signature = JSON.stringify([
       notes41(p.name),
+      pref.labels43[p.name],
+      pref.autoColor,
+      pref.power,
       pref.hideDate,
       pref.hideVersion,
       p,
@@ -419,9 +429,9 @@ function more(p) {
   dialog(
     p.title,
     `<div class="choices">${p.fresh ? action("seen41", "check", "Marcar como visto", n) : ""}${action("detail", "expand", "Vista previa y QR", n)}
- ${n === selfName ? "" : action("full", "maximize", "Pantalla completa", n) + action("split42", "table-columns", "Pantalla dividida", n)}
+ ${n === selfName || external43(n) ? "" : action("full", "maximize", "Pantalla completa", n) + action("split42", "table-columns", "Pantalla dividida", n)}
  ${action("edit", "pen", "Nombre, portada, notas y etiquetas", n)}
- ${action("history", "code-compare", "Comparar versiones", n)}
+ ${action("project43", "star", "Estado, estrellas y cambios", n)}${external43(n) ? action("add43", "link", "Editar acceso", n) : action("history", "code-compare", "Comparar versiones", n)}
  ${action("fav", "star", pref.fav.includes(n) ? "Quitar de favoritos" : "Añadir a favoritos", n)}
  ${action("pins", "thumbtack", pref.pins.includes(n) ? "Desfijar" : "Fijar", n)}
  ${action("copy", "link", "Copiar enlace", n)}
@@ -518,7 +528,7 @@ function edit(p) {
  <label>Etiquetas<input id="tagsInput" value="${esc(notes41(n).tags.join(", "))}" placeholder="Trabajo, ideas, para probar"></label><label>Nota personal<textarea id="noteInput" maxlength="3000" rows="3">${esc(notes41(n).note)}</textarea></label><label>Imagen de portada<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
  ${cropWidget(p)}
  <p>Carpetas</p><div class="checks">${pref.folders
-   .filter((f) => !f.rule)
+   .filter((f) => !f.rule && !closed43(f.id))
    .map(
      (f) =>
        `<label><input type="checkbox" value="${f.id}" ${f.names.includes(n) ? "checked" : ""}> ${esc(f.title)}</label>`,
@@ -539,21 +549,28 @@ function hiddenDialog() {
   dialog(
     "Papelera · Ocultos",
     (items.some((p) => pref.hidden.includes(p.name) && !private41(p.name))
-      ? action("restoreAll", "rotate-left", "Restaurar todos")
+      ? action("restoreMany", "check", "Restaurar selección") +
+        action("restoreAll", "rotate-left", "Restaurar todos")
       : "") +
       items
         .filter((p) => pref.hidden.includes(p.name) && !private41(p.name))
-        .map((p) =>
-          action(
-            "restore",
-            "eye",
-            "Mostrar " +
-              p.title +
-              (pref.hiddenAt[p.name]
-                ? " · " + date(pref.hiddenAt[p.name])
-                : ""),
-            p.name,
-          ),
+        .map(
+          (p) =>
+            '<input type="checkbox" aria-label="Seleccionar ' +
+            esc(p.title) +
+            '" value="' +
+            esc(p.name) +
+            '">' +
+            action(
+              "restore",
+              "eye",
+              "Mostrar " +
+                p.title +
+                (pref.hiddenAt[p.name]
+                  ? " · " + date(pref.hiddenAt[p.name])
+                  : ""),
+              p.name,
+            ),
         )
         .join("") || "<p>No hay proyectos ocultos.</p>",
   );
@@ -626,10 +643,17 @@ async function importPrefs(file) {
     if (file.size > 64000000) throw Error();
     const payload = await decrypt42(JSON.parse(await file.text()));
     if (!payload) return;
+    if (
+      payload.format === "sandoval-4.3" &&
+      payload.digest !== (await digest43(payload))
+    )
+      throw Error();
     let next;
     if (payload.format === "sandoval-4")
       next = validatePrefs(payload.preferences);
-    else if (["sandoval-4.1", "sandoval-4.2"].includes(payload.format)) {
+    else if (
+      ["sandoval-4.1", "sandoval-4.2", "sandoval-4.3"].includes(payload.format)
+    ) {
       const merged = clone(pref);
       for (const part of payload.parts) {
         if (!Object.hasOwn(groups41, part)) throw Error();
@@ -841,7 +865,7 @@ function recordVisit(n) {
 
 function dialog(title, body) {
   clearPreview();
-  $("modal").classList.remove("wide42", "context42");
+  $("modal").classList.remove("wide42", "context42", "drawer43");
   $("modal").style.left = $("modal").style.top = "";
   $("modal").innerHTML =
     '<div class="dialogHead"><h2>' +
@@ -854,6 +878,22 @@ function dialog(title, body) {
   if (!$("modal").open) $("modal").showModal();
 }
 function detail(p) {
+  if (external43(p.name)) {
+    dialog(
+      p.title,
+      tip(esc(url(p.name))) +
+        '<div class="share"><canvas aria-label="Código QR"></canvas>' +
+        link(p, "Abrir página ↗") +
+        "</div>" +
+        action("copy", "link", "Copiar enlace", p.name) +
+        action("more", "ellipsis", "Opciones", p.name),
+    );
+    return QRCode.toCanvas($("modal").querySelector("canvas"), url(p.name), {
+      width: 144,
+    }).catch(() => {
+      $("modal").querySelector("canvas")?.remove();
+    });
+  }
   dialog(
     p.title,
     `<div class="big">${cover(p, false)}</div><p>${esc(p.desc)}</p><p>${p.version ? esc(p.version) + " · " : ""}${p.g.join(" · ")} · Creado el ${date(p.created_at)} · Actualizado el ${date(p.pushed_at)}</p>${
@@ -916,6 +956,26 @@ document.addEventListener("click", async (e) => {
   const { do: act, id } = b.dataset;
   if (locked) return;
   if (["fav", "pins", "select41"].includes(act)) buzz();
+  if (
+    ["editFolder", "duplicate42", "deleteFolder"].includes(act) &&
+    closed43(folderId)
+  )
+    return folderSwitch43(folderId);
+  if (
+    act?.endsWith("43") ||
+    ["confirmSeal", "restoreMany", "openMany"].includes(act)
+  ) {
+    try {
+      await actions43(act, id);
+    } catch (err) {
+      vaultBusy = false;
+      notice(
+        "No se completó la operación. Revisa los datos y el espacio disponible.",
+      );
+      console.error(err);
+    }
+    return;
+  }
   switch (act) {
     case "menu42":
       return menu42(+id);
@@ -936,6 +996,12 @@ document.addEventListener("click", async (e) => {
     case "lock42":
       return lock42();
     case "global42":
+      if (tab === "Carpetas" && !globalMode && folderId)
+        folderState[folderId] = {
+          q: $("search").value,
+          c: category,
+          f: clone(filter41),
+        };
       globalMode = !globalMode;
       category = "Todos";
       filter41 = {};
@@ -1192,6 +1258,7 @@ document.addEventListener("click", async (e) => {
       else delete pref.accentMap[id];
       const selected = checked();
       for (const f of pref.folders) {
+        if (closed43(f.id) || f.rule) continue;
         f.names = f.names.filter((n) => n !== id);
         if (selected.includes(f.id)) f.names.push(id);
       }
@@ -1215,9 +1282,7 @@ document.addEventListener("click", async (e) => {
       updateUI();
       return;
     case "folder":
-      folderId = id;
-      category = "Todos";
-      break;
+      return folderSwitch43(id);
     case "newFolder":
       return folderDialog();
     case "editFolder":
@@ -1255,7 +1320,7 @@ document.addEventListener("click", async (e) => {
         f.icon = $("fIcon").value;
         f.color = $("fColor").value;
         pref.folders.push(f);
-        folderId = f.id;
+        folderSwitch43(f.id);
       }
       category = "Todos";
       return updateUI();
@@ -1263,6 +1328,7 @@ document.addEventListener("click", async (e) => {
     case "deleteFolder":
       if (confirm("¿Eliminar esta carpeta? Los proyectos se conservan.")) {
         for (const f of pref.folders) if (f.parent === folderId) f.parent = "";
+        delete pref.guards[folderId];
         pref.folders = pref.folders.filter((f) => f.id !== folderId);
         updateUI();
       }
@@ -1276,6 +1342,7 @@ document.addEventListener("click", async (e) => {
       return clearCache();
     case "two":
       pref.two = !pref.two;
+      pref.columns = pref.two ? 2 : 1;
       savePrefs();
       render();
       return settings();
@@ -1295,6 +1362,8 @@ document.addEventListener("click", async (e) => {
       return;
 
     case "reset":
+      goTab("Biblioteca");
+      return clearSearch43();
     case "tab":
       goTab(id || "Biblioteca");
       break;
@@ -1474,6 +1543,7 @@ async function refreshCore(manual = false) {
     return;
   }
   busy = true;
+  progress43(0);
   const stamp = (lastCheck = Date.now());
   const btn = document.querySelector("[data-do=refresh]");
   btn.classList.add("spin");
@@ -1492,6 +1562,7 @@ async function refreshCore(manual = false) {
     const responses = await Promise.all(
       ["config.json", "catalog.json"].map((path) => fresh(path, stamp)),
     );
+    progress43(1);
     local = responses.some((r) => r.headers.has("X-Offline"));
     const [config, catalog] = await Promise.all(responses.map((r) => r.json()));
     if (
@@ -1509,7 +1580,10 @@ async function refreshCore(manual = false) {
     const cached = read("snapshot", null);
     const fallback =
       cached?.key === key ? cached.rows : base.filter((p) => !p.hidden);
+    if (changed && cached?.key !== key && cached?.rows)
+      changes43(cached.rows, fallback);
     if (changed) data(fallback);
+    progress43(2);
     if (local) throw Error();
     if (limited())
       return syncStatus(false, "Catálogo guardado · " + limitMessage());
@@ -1517,7 +1591,7 @@ async function refreshCore(manual = false) {
       !manual &&
       cached?.key === key &&
       Date.now() - Math.max(cached.time, read("lastOk", 0)) <
-        Math.max(60000, pref.interval * 60000)
+        Math.max(pref.power ? 7200000 : 1800000, pref.interval * 60000)
     ) {
       if (renderedRows !== JSON.stringify(cached.rows)) data(cached.rows);
       return syncStatus(
@@ -1552,7 +1626,10 @@ async function refreshCore(manual = false) {
       if (page.length < 100) break;
     }
     if (!rows.length) throw Error();
-    if (JSON.stringify(rows) !== renderedRows) data(rows);
+    if (JSON.stringify(rows) !== renderedRows) {
+      changes43(cached?.rows || base, rows);
+      data(rows);
+    }
     save("lastOk", Date.now());
     if (
       cached?.key !== sourceKey ||
@@ -1581,6 +1658,7 @@ async function refreshCore(manual = false) {
     );
   } finally {
     busy = false;
+    progress43(3);
     btn.classList.remove("spin");
     btn.removeAttribute("aria-busy");
     if (manual) notice($("status").textContent);
@@ -1633,8 +1711,8 @@ window.addEventListener("storage", (e) => {
   try {
     if (e.key === "sj3-checked42")
       return syncStatus(true, "Comprobado en otra pestaña");
-    if (e.key === "sj3-changed") return sync41();
-    if (e.key === "sj3-prefs" && !db41) {
+    if (e.key === prefix43 + "changed") return sync41();
+    if (e.key === prefix43 + "prefs" && !db41) {
       Object.assign(pref, validatePrefs(JSON.parse(e.newValue)));
       theme();
       folderId = folder()?.id || pref.folders[0]?.id;
