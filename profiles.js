@@ -27,6 +27,22 @@ const scoped43 = (k) =>
     ? "sj3-" + k
     : prefix43 + k;
 const workspaceDefaults = {
+  mobileView: "",
+  scheme44: "default",
+  radius44: 18,
+  rail44: false,
+  smart44: false,
+  swipe44: true,
+  pinch44: true,
+  hold44: true,
+  collapse44: true,
+  saved44: [],
+  locks44: {},
+  events44: [],
+  idle44: 0,
+  trash44: 0,
+  auto44: 0,
+  excluded44: [],
   external: [],
   labels43: {},
   spaces: [],

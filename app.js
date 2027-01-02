@@ -129,11 +129,13 @@ function data(rows) {
   items = [...rows, ...pref.external]
     .filter(
       (p) =>
-        !!external43(p.name) ||
-        (!cfg.exclude.includes(p.name) &&
-          (cfg.show?.includes(p.name) ||
-            (!base.some((x) => x.name === p.name && x.hidden) &&
-              !/privad[ao]/i.test(p.description || "")))),
+        p.name !== selfName &&
+        !concealed44(p.name) &&
+        (!!external43(p.name) ||
+          (!cfg.exclude.includes(p.name) &&
+            (cfg.show?.includes(p.name) ||
+              (!base.some((x) => x.name === p.name && x.hidden) &&
+                !/privad[ao]/i.test(p.description || ""))))),
     )
     .map((p) => {
       const c = cfg.projects[p.name] || {},
@@ -152,7 +154,7 @@ function data(rows) {
         locked: !!c.restricted,
         version:
           p.name === selfName
-            ? "v4.3"
+            ? "v4.4"
             : c.version ||
               b?.version ||
               (b?.revision
@@ -165,7 +167,7 @@ function data(rows) {
         ico: c.icon || cats[g[0]] || "globe",
         image:
           c.restricted && pref.hideCovers
-            ? privateCover43
+            ? cover44(p.name)
             : pref.edits[p.name]?.image ||
               c.cover ||
               (b?.cover
@@ -196,7 +198,7 @@ function imageUrl(p) {
 }
 function cover(p, lazy = true) {
   return p.image
-    ? `<img ${lazy ? 'loading="lazy"' : ""} alt="" src="${esc(imageUrl(p))}">`
+    ? `<img ${lazy ? 'loading="lazy" decoding="async"' : ""} alt="" src="${esc(imageUrl(p))}">`
     : icon(p.ico);
 }
 function link(p, label) {
@@ -245,7 +247,9 @@ function matches(p, q) {
   return q
     .split(/\s+/)
     .every(
-      (token) => text.includes(token) || words.some((w) => near(token, w)),
+      (token) =>
+        text.includes(token) ||
+        words.some((w) => near(token, w) || fuzzy44(token, w)),
     );
 }
 function action(act, ico, label, id = "") {
@@ -294,18 +298,19 @@ function paintGrid() {
       pref.power,
       pref.hideDate,
       pref.hideVersion,
-      p,
+      { ...p, image: undefined },
       pref.pins.includes(p.name),
       pref.fav.includes(p.name),
       tab,
       !globalMode && tab === "Historial" && pref.visits[p.name],
       coverRevision,
     ]);
-    if (el?.signature !== signature) {
+    if (el?.signature !== signature || el.cover44 !== p.image) {
       const tpl = document.createElement("template");
       tpl.innerHTML = card(p);
       const next = tpl.content.firstElementChild;
       next.signature = signature;
+      next.cover44 = p.image;
       el?.replaceWith(next);
       el = next;
     }
@@ -315,6 +320,7 @@ function paintGrid() {
 }
 function render() {
   const animate = changing41();
+  $("grid").querySelector(".skeleton44")?.remove();
   cursor41 = -1;
   $("tabs").innerHTML = pref.nav
     .map((k) => [k, tabs[k]])
@@ -327,7 +333,7 @@ function render() {
         ["table-cells-large", "list", "bars"][i],
         ["Cuadrícula", "Lista", "Compacta"][i],
         v,
-        v === pref.view,
+        v === view44(),
       ),
     )
     .join("");
@@ -386,8 +392,13 @@ function render() {
             Number(pref.pins.includes(a.name)) || order[ordering()](a, b),
     );
   $("suggestions").innerHTML = q
-    ? filtered
-        .slice(0, 5)
+    ? [...filtered]
+        .sort(
+          (a, b) =>
+            Number(norm(b.title).startsWith(q)) -
+            Number(norm(a.title).startsWith(q)),
+        )
+        .slice(0, 7)
         .map((p) => '<option value="' + esc(p.title) + '"></option>')
         .join("")
     : "";
@@ -401,7 +412,7 @@ function render() {
   const total = items.filter((p) => visible41(p)).length;
   $("count").textContent =
     filtered.length === total ? total : filtered.length + " de " + total;
-  $("grid").className = pref.view + (pref.two ? " two" : "");
+  $("grid").className = view44() + (pref.two ? " two" : "");
   $("grid").style.setProperty("--card", pref.size + "px");
   $("size").value = pref.size;
   $("grid").classList.toggle("manual", ordering() === "manual");
@@ -431,7 +442,7 @@ function more(p) {
     `<div class="choices">${p.fresh ? action("seen41", "check", "Marcar como visto", n) : ""}${action("detail", "expand", "Vista previa y QR", n)}
  ${n === selfName || external43(n) ? "" : action("full", "maximize", "Pantalla completa", n) + action("split42", "table-columns", "Pantalla dividida", n)}
  ${action("edit", "pen", "Nombre, portada, notas y etiquetas", n)}
- ${action("project43", "star", "Estado, estrellas y cambios", n)}${external43(n) ? action("add43", "link", "Editar acceso", n) : action("history", "code-compare", "Comparar versiones", n)}
+ ${action("guardProject44", "lock", "PIN del proyecto", n)}${action("compare44", "scale-balanced", "Comparar fichas", n)}${action("project43", "star", "Estado, estrellas y cambios", n)}${external43(n) ? action("add43", "link", "Editar acceso", n) : action("history", "code-compare", "Comparar versiones", n)}
  ${action("fav", "star", pref.fav.includes(n) ? "Quitar de favoritos" : "Añadir a favoritos", n)}
  ${action("pins", "thumbtack", pref.pins.includes(n) ? "Desfijar" : "Fijar", n)}
  ${action("copy", "link", "Copiar enlace", n)}
@@ -644,15 +655,20 @@ async function importPrefs(file) {
     const payload = await decrypt42(JSON.parse(await file.text()));
     if (!payload) return;
     if (
-      payload.format === "sandoval-4.3" &&
+      ["sandoval-4.3", "sandoval-4.4"].includes(payload.format) &&
       payload.digest !== (await digest43(payload))
     )
       throw Error();
+    if (locked) return;
+    if (payload.format === "sj-profile-44")
+      return preview44(checkBundle44(payload), "file");
     let next;
     if (payload.format === "sandoval-4")
       next = validatePrefs(payload.preferences);
     else if (
-      ["sandoval-4.1", "sandoval-4.2", "sandoval-4.3"].includes(payload.format)
+      ["sandoval-4.1", "sandoval-4.2", "sandoval-4.3", "sandoval-4.4"].includes(
+        payload.format,
+      )
     ) {
       const merged = clone(pref);
       for (const part of payload.parts) {
@@ -663,14 +679,7 @@ async function importPrefs(file) {
       }
       next = validatePrefs(merged);
     } else throw Error();
-    if (
-      !confirm(
-        "¿Restaurar las secciones incluidas en el archivo? Se guardará una copia de la configuración anterior.",
-      )
-    )
-      return;
-    Object.assign(pref, next);
-    updateUI();
+    preview44(next, "file");
   } catch {
     alert("Revisa la contraseña y el archivo de copia de Mis páginas.");
   }
@@ -864,6 +873,7 @@ function recordVisit(n) {
 }
 
 function dialog(title, body) {
+  if ($("scheme44")) applyDesign44();
   clearPreview();
   $("modal").classList.remove("wide42", "context42", "drawer43");
   $("modal").style.left = $("modal").style.top = "";
@@ -937,6 +947,18 @@ document.addEventListener(
       e.target.tagName === "IMG" &&
       e.target.closest(".preview,.scene,.big")
     ) {
+      const img = e.target;
+      if (
+        !img.dataset.retried &&
+        navigator.onLine &&
+        img.src.startsWith(new URL("./", document.baseURI).href)
+      ) {
+        img.dataset.retried = "1";
+        const source = new URL(img.src);
+        source.searchParams.set("repair", Date.now());
+        img.src = source.href;
+        return;
+      }
       const fallback = document.createElement("i");
       fallback.className = "fa-solid fa-layer-group";
       e.target.replaceWith(fallback);
@@ -955,6 +977,15 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   const { do: act, id } = b.dataset;
   if (locked) return;
+  if (act?.endsWith("44")) {
+    if (!guest)
+      try {
+        await action44(act, id, b);
+      } catch (err) {
+        alert(err.message || "No se completó la operación.");
+      }
+    return;
+  }
   if (["fav", "pins", "select41"].includes(act)) buzz();
   if (
     ["editFolder", "duplicate42", "deleteFolder"].includes(act) &&
@@ -1074,7 +1105,10 @@ document.addEventListener("click", async (e) => {
       $("modal").close();
       return render();
     case "applyFilters":
+      category = $("cat44").value;
       filter41 = {
+        stage: $("stage44").value,
+        rating: $("rating44").value,
         star: $("star41").checked,
         pin: $("pin41").checked,
         type: $("type41").value,
@@ -1169,6 +1203,7 @@ document.addEventListener("click", async (e) => {
     case "backupNow":
       if (!db41) return alert("IndexedDB no está disponible.");
       persist41(clone(pref), clone(pref));
+      await vaultQueue;
       return storage41();
     case "deleteBackups": {
       if (
@@ -1278,6 +1313,7 @@ document.addEventListener("click", async (e) => {
     case "hidden":
       return hiddenDialog();
     case "restore":
+      delete pref.hiddenAt[id];
       pref.hidden = pref.hidden.filter((n) => n !== id);
       updateUI();
       return;
@@ -1362,6 +1398,10 @@ document.addEventListener("click", async (e) => {
       return;
 
     case "reset":
+      if (pref.space) {
+        pref.space = "";
+        save41(false);
+      }
       goTab("Biblioteca");
       return clearSearch43();
     case "tab":
@@ -1371,7 +1411,8 @@ document.addEventListener("click", async (e) => {
       category = id;
       break;
     case "view":
-      pref.view = id;
+      if (mobile44.matches) pref.mobileView = id;
+      else pref.view = id;
       break;
     case "fav":
     case "pins": {
@@ -1460,6 +1501,8 @@ document.addEventListener("click", async (e) => {
 });
 document.addEventListener("input", (e) => {
   if (e.target.id === "color") {
+    pref.scheme44 = "default";
+    applyDesign44();
     pref.color = e.target.value;
     theme();
   }
@@ -1506,17 +1549,26 @@ async function fresh(path, stamp) {
   return res;
 }
 async function checkVersion(stamp) {
+  lastVersion44 = Date.now();
   const res = await fresh("index.html", stamp);
   if (res.headers.has("X-Offline")) return;
   const html = new DOMParser().parseFromString(await res.text(), "text/html");
   const next = html.querySelector('meta[name="app-version"]')?.content;
-  if (next && next !== version && /^\d+\.\d+$/.test(next)) {
+  const revision = html.querySelector('meta[name="build"]')?.content;
+  if (
+    next &&
+    (next.localeCompare(version, "en", { numeric: true }) > 0 ||
+      (next === version &&
+        revision &&
+        revision.localeCompare(build44, "en", { numeric: true }) > 0)) &&
+    /^\d+\.\d+$/.test(next)
+  ) {
     const el = $("release41");
     el.hidden = false;
     el.textContent = "Versión " + next + " disponible · Actualizar";
     el.onclick = () => {
       const url = new URL(location.href);
-      url.searchParams.set("update", next);
+      url.searchParams.set("update", revision || next);
       location.replace(url.href);
     };
   }
@@ -1550,7 +1602,7 @@ async function refreshCore(manual = false) {
   btn.setAttribute("aria-busy", "true");
   syncStatus(false, "Actualizando…");
   let local = false;
-  if (cfg || manual) checkVersion(stamp).catch(() => {});
+  checkVersion(stamp).catch(() => {});
   if (manual) {
     notice("Buscando cambios…");
     navigator.serviceWorker
@@ -1661,6 +1713,8 @@ async function refreshCore(manual = false) {
     progress43(3);
     btn.classList.remove("spin");
     btn.removeAttribute("aria-busy");
+    if (!cfg) $("grid").querySelector(".skeleton44")?.remove();
+    if (manual && navigator.onLine) repairFiles44().catch(() => {});
     if (manual) notice($("status").textContent);
     if (pendingManual) {
       pendingManual = false;
@@ -1669,6 +1723,13 @@ async function refreshCore(manual = false) {
   }
 }
 function resume() {
+  if (
+    booted &&
+    !locked &&
+    !document.hidden &&
+    Date.now() - lastVersion44 > 15000
+  )
+    checkVersion(Date.now()).catch(() => {});
   if (
     pref.interval &&
     !document.hidden &&

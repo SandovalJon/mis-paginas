@@ -1,8 +1,28 @@
-# Mis páginas · 4.3
+# Mis páginas · 4.4
 
 [Biblioteca de SandovalJon](https://sandovaljon.github.io/mis-paginas/)
 
 Sitio estático para GitHub Pages. Para probarlo desde la raíz del repositorio ejecuta `python -m http.server 8080` y abre http://localhost:8080/. La carga de los archivos JSON requiere HTTP.
+
+## Biblioteca inteligente 4.4
+
+Abre Acciones rápidas con Ctrl + K o desde Mi biblioteca. La tecla / enfoca la búsqueda. En Filtros puedes combinar categorías, estado y valoración y guardar una colección dinámica. La búsqueda global amplía el alcance fuera del espacio activo. Se respetan los proyectos ocultos y bloqueados. Activa la barra lateral en Diseño y sugerencias en pantallas de 1240 px o más.
+
+En Administración encontrarás el calendario mensual, la clasificación por visitas, los avisos de enlaces, los cambios y un informe descargable. Las páginas con 90 días sin actualizar se señalan para revisión. El estado de los enlaces proviene del catálogo programado. Las URL personales no se consultan automáticamente.
+
+Los perfiles se guardan en el navegador. Se puede renombrar cualquier perfil y borrar los secundarios desde el propio perfil. Escribe un alias para ocultar una ficha tras un PIN. Se desbloquea desde Privacidad y cifrado → Proyectos bloqueados. Los PIN son bloqueos de interfaz. Para restablecer la contraseña del perfil cifrado, entra con la clave de recuperación y abre Privacidad y cifrado → Cambiar contraseña.
+
+### Transferencia entre dispositivos
+
+Desde Mi biblioteca → Copias y sincronización descarga un perfil completo cifrado e impórtalo en otro navegador. Elige un perfil nuevo para mantener separada la biblioteca anterior. La restauración reemplaza los datos comparados. No incluye la contraseña local, la clave de recuperación, el PIN general ni las copias históricas. Si deseas cifrado en el destino, actívalo también allí. Se puede programar una copia local mientras la app permanece abierta. Se conservan las seis copias locales más recientes. La limpieza automática de papelera viene desactivada.
+
+La sincronización manual opcional requiere un servidor WebDAV HTTPS privado con autenticación Basic y un archivo por perfil. Configura CORS para el origen https://sandovaljon.github.io con OPTIONS, GET y PUT, cabeceras Authorization, Content-Type, If-Match e If-None-Match y Access-Control-Expose-Headers para ETag. El servidor debe entregar un ETag fuerte y respetar escrituras condicionales. Usa una contraseña de aplicación diferente de la clave de cifrado. El navegador no guarda esas credenciales en la biblioteca. No hay servidor compartido ni subidas en segundo plano.
+
+Cuando el archivo no exista, confirma la clave y la creación. En consultas posteriores compara las dos versiones y elige cuál conservar. Si otro dispositivo modifica el archivo durante la comparación, vuelve a consultarlo. Los datos no se fusionan automáticamente.
+
+### Publicación
+
+La compilación 44.001 se identifica en la etiqueta build del HTML y en el nombre de caché del service worker. Incrementa esos identificadores y los parámetros de los recursos en cada publicación de código. Conserva juntos los scripts y estilos de una misma compilación.
 
 ## Novedades de la 4.3
 

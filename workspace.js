@@ -1,9 +1,4 @@
 "use strict";
-const privateCover43 =
-  "data:image/svg+xml;charset=utf-8," +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400"><defs><radialGradient id="light"><stop stop-color="#403466"/><stop offset="1" stop-color="#171629"/></radialGradient><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.25" fill="#c5bafa" opacity=".23"/></pattern></defs><rect width="800" height="400" fill="url(#light)"/><rect width="800" height="400" fill="url(#dots)"/><g fill="none" stroke="#c9baff"><circle cx="400" cy="200" r="92" opacity=".25"/><circle cx="400" cy="200" r="116" opacity=".14"/><path d="M371 190v-20a29 29 0 0 1 58 0v20" stroke-width="7"/><rect x="354" y="188" width="92" height="68" rx="15" stroke-width="7"/><path d="M400 215v14" stroke-width="9" stroke-linecap="round"/></g></svg>',
-  );
 const stages43 = ["Sin estado", "En desarrollo", "Terminado", "En pausa"];
 const floating43 = [
   ["top41", "Volver arriba"],
@@ -11,6 +6,7 @@ const floating43 = [
   ["filters41", "Filtrar"],
   ["settings", "Ajustes"],
   ["random", "Aleatorio"],
+  ["commands44", "Acciones rápidas"],
 ];
 const fonts43 = {
   system: "system-ui",
@@ -106,7 +102,7 @@ function validate43(x, out) {
   if (floating43.some(([v]) => v === x.floating)) out.floating = x.floating;
   out.scale = int42(x.scale, 85, 125, 100);
   out.columns = int42(x.columns, 1, 3, x.two ? 2 : 1);
-  return out;
+  return validate44(x, out);
 }
 function clearSearch43() {
   category = "Todos";
@@ -237,6 +233,7 @@ function profile43() {
         ),
       ) +
       '<label>Nuevo perfil<input id="profileName" maxlength="32"></label>' +
+      action("manage44", "user-gear", "Administrar este perfil") +
       action("create43", "user-plus", "Crear y abrir"),
   );
 }
@@ -329,7 +326,11 @@ function sidebar43() {
       ? action("exitGuest", "user", "Salir de invitado")
       : '<div class="drawerItems">' +
           action("profiles43", "circle-user", profile) +
+          action("commands44", "wand-magic-sparkles", "Acciones rápidas") +
           action("admin43", "gauge", "Administración") +
+          action("style44", "palette", "Diseño y sugerencias") +
+          action("transfer44", "cloud", "Copias y sincronización") +
+          smartList44() +
           action("add43", "plus", "Añadir página") +
           "<h3>Espacios</h3>" +
           button(
@@ -609,6 +610,9 @@ function admin43() {
           " referencias sin proyecto. Los enlaces personales no se comprueban automáticamente.",
       ) +
       controls(
+        action("health44", "heart-pulse", "Diagnóstico y limpieza"),
+        action("timeline44", "calendar", "Calendario y clasificación"),
+        action("inbox44", "bell", "Notificaciones"),
         action("stats", "chart-simple", "Actividad"),
         action("storage41", "database", "Almacenamiento"),
         action("duplicates", "clone", "Duplicados"),
@@ -638,6 +642,9 @@ function security43() {
     "Privacidad y cifrado",
     controls(
       action("privacy42", "lock", "PIN de la biblioteca"),
+      action("protected44", "shield", "Proyectos bloqueados"),
+      action("policy44", "clock", "Bloqueo y papelera"),
+      vaultKey ? action("resetKey44", "key", "Cambiar contraseña") : "",
       action(
         "encryption43",
         "key",
@@ -645,8 +652,13 @@ function security43() {
       ),
     ) +
       checkbox(
+        "mask44",
+        "Ocultar por completo las fichas restringidas",
+        pref.discreet,
+      ) +
+      checkbox(
         "hideCovers",
-        "Sustituir portadas restringidas por una imagen neutra",
+        "Usar diseños abstractos en las portadas restringidas",
         pref.hideCovers,
       ) +
       checkbox(
@@ -657,7 +669,7 @@ function security43() {
       action("saveSecurity43", "check", "Aplicar") +
       "<h3>PIN por carpeta</h3>" +
       tip(
-        "El PIN bloquea la vista de la carpeta. Sus proyectos siguen disponibles en otras secciones. El PIN de carpeta no se exporta.",
+        "El PIN bloquea la vista de la carpeta. Sus proyectos siguen disponibles en otras secciones. Solo las copias completas cifradas incluyen la configuración del PIN de carpeta.",
       ) +
       pref.folders
         .map((f) =>
@@ -687,6 +699,7 @@ function mobile43() {
       ),
     ) +
       field("Botón flotante", "floating43", opts(floating43, pref.floating)) +
+      gestureFields44() +
       checkbox("oneHand", "Acercar los menús al pulgar", pref.oneHand) +
       checkbox("hints", "Mostrar ayuda de gestos", pref.hints) +
       checkbox("power", "Ahorro de energía", pref.power) +
@@ -697,6 +710,7 @@ function mobile43() {
   );
 }
 function visual43() {
+  visual44();
   logo43();
   const root = document.documentElement;
   for (const k of ["edge", "trim", "power", "oneHand", "columns", "motion"])
@@ -707,7 +721,7 @@ function visual43() {
   shortcutButton(
     $("up41"),
     choice[0],
-    ["arrow-up", "plus", "sliders", "gear", "shuffle"][
+    ["arrow-up", "plus", "sliders", "gear", "shuffle", "bolt"][
       floating43.indexOf(choice)
     ],
     choice[1],
@@ -720,7 +734,9 @@ function visual43() {
     (tab === "Carpetas" && closed43(folderId)
       ? action("folder", "lock", "Desbloquear carpeta", folderId)
       : "") +
-    (pref.hints && matchMedia("(pointer:coarse)").matches
+    (pref.hints &&
+    read("learned44", 0) < 3 &&
+    matchMedia("(pointer:coarse)").matches
       ? "<small>Mantén pulsado para mover · Desliza para cambiar de sección</small>" +
         button("dismiss43", "xmark", "Ocultar ayuda")
       : "");
@@ -738,6 +754,12 @@ function visual43() {
 }
 document.addEventListener("visibilitychange", () => {
   if (!booted || locked || guest || !document.hidden) return;
+  if (openedProjects44.size) {
+    openedProjects44.clear();
+    $("modal").close();
+    $("stage").close();
+    redraw41();
+  }
   if (openedFolders.size) {
     openedFolders.clear();
     $("modal").close();
@@ -864,6 +886,7 @@ async function actions43(act, id) {
     case "security43":
       return security43();
     case "saveSecurity43":
+      pref.discreet = $("mask44").checked;
       ticks("hideCovers", "blurLock");
       break;
     case "guard43":
@@ -922,7 +945,17 @@ async function actions43(act, id) {
       pref.columns = +get("columns43");
       pref.two = pref.columns >= 2;
       pref.floating = get("floating43");
-      ticks("power", "oneHand", "hints");
+      ticks(
+        "power",
+        "oneHand",
+        "hints",
+        "swipe44",
+        "hold44",
+        "pinch44",
+        "collapse44",
+        "vibrate",
+      );
+      save("learned44", 0);
       reschedule42();
       break;
     case "dismiss43":

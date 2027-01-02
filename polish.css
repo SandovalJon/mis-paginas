@@ -1,0 +1,307 @@
+html {
+  scroll-padding-block: 82px;
+}
+:root[data-scheme]:not([data-scheme="default"]) {
+  color-scheme: dark;
+  --fg: #fafafa;
+  --muted: #b4bdd0;
+  --line: color-mix(in srgb, var(--panel), white 13%);
+}
+:root[data-scheme="crystal"] body {
+  background-image:
+    radial-gradient(ellipse at top left, #5dcad522, transparent 55%),
+    radial-gradient(ellipse at right, #256c9d33, transparent 65%);
+  background-attachment: fixed;
+}
+header {
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  border-bottom: 1px solid var(--line);
+  transition: transform 0.2s;
+}
+:root.down44 header:not(:focus-within) {
+  transform: translateY(-102%);
+}
+@media (min-width: 761px) {
+  header .bar {
+    height: 68px;
+    gap: 2.3%;
+  }
+}
+#rail44 {
+  display: none;
+}
+@media (min-width: 1240px) {
+  .rail44 body:not(.locked42) {
+    padding-left: 195px;
+  }
+  .rail44 #rail44 {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 195px;
+    height: 100dvh;
+    overflow: auto;
+    background: var(--panel);
+    padding: 18px 12px;
+    border-right: 1px solid var(--line);
+  }
+  #rail44 h3 {
+    padding-left: 10px;
+  }
+  #rail44 button {
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 12px;
+  }
+}
+#grid article {
+  border-radius: var(--radius44, 18px);
+  scroll-margin-block: 8px;
+}
+#grid article .preview img {
+  transition:
+    opacity 0.24s,
+    transform 0.3s;
+}
+#grid article .preview img.loaded {
+  opacity: 1;
+}
+#grid article .info h3 {
+  overflow-wrap: anywhere;
+}
+#grid .skeleton44 {
+  height: 310px;
+  grid-column: 1/-1;
+  border-radius: 18px;
+  background:
+    linear-gradient(100deg, transparent 15%, #aaa1 50%, transparent 85%),
+    var(--panel);
+  background-size: 200% 100%;
+  animation: pulse44 1.5s ease infinite;
+}
+@keyframes pulse44 {
+  to {
+    background-position: -200% 0;
+  }
+}
+#picks44:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+#picks44 button {
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  gap: 8px;
+}
+.swatches44,
+.compare44 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.swatches44 button {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.swatches44 button:before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+.swatches44 button[aria-pressed="true"] {
+  border-color: var(--swatch);
+  color: var(--fg);
+}
+.compare44 section {
+  overflow-wrap: anywhere;
+}
+.compare44 img {
+  width: 100%;
+  aspect-ratio: 2;
+  object-fit: cover;
+  border-radius: 10px;
+}
+#command44 {
+  width: 100%;
+  margin: 14px 0;
+}
+.month44 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 0;
+  text-transform: capitalize;
+}
+.calendar44 {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+#modal .calendar44 button {
+  padding: 0;
+  min-height: 35px;
+  background: color-mix(in srgb, var(--accent) var(--level), var(--panel));
+  color: var(--fg);
+  border-radius: 8px;
+}
+#modal .calendar44 button:hover,
+#modal .calendar44 button:focus {
+  outline: 2px solid var(--pop);
+}
+#modal .rank44 {
+  display: flex;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--tint) var(--level),
+    var(--panel) var(--level)
+  );
+  margin: 6px 0;
+  padding: 10px;
+  justify-content: flex-start;
+  text-align: left;
+}
+.difference44 {
+  border-top: 1px solid var(--line);
+  margin: 8px auto;
+  padding: 9px 0;
+}
+@media (max-width: 760px) {
+  html {
+    scroll-padding-block: 120px 86px;
+  }
+  body {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+  #grid {
+    padding-bottom: 10px;
+  }
+  #context43 small {
+    font-size: 0.74rem;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  header .bar {
+    padding-block: 6px;
+  }
+  nav#tabs {
+    position: fixed;
+    z-index: 11;
+    inset: auto 0 0;
+    width: 100%;
+    border-radius: 18px 18px 0 0;
+    background: var(--panel);
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -5px 16px #0002;
+    transition: transform 0.22s;
+  }
+  nav#tabs button {
+    height: 54px;
+    gap: 4px;
+  }
+  .down44 nav#tabs:not(:focus-within) {
+    transform: translateY(105%);
+  }
+  #up41,
+  #release41 {
+    bottom: calc(65px + env(safe-area-inset-bottom));
+  }
+  [data-columns="3"] #grid.grid.two .preview button {
+    min-width: 0;
+    min-height: 0;
+    width: 32px;
+    height: 32px;
+    right: 3px;
+    top: 3px;
+    font-size: 0.78rem;
+  }
+  [data-columns="3"] #grid.grid.two .info h3 {
+    font-size: 0.78rem;
+    line-height: 1.3;
+  }
+  [data-columns="3"] #grid.grid.two .meta {
+    margin-top: auto;
+    padding-top: 0;
+    border: 0;
+  }
+  [data-columns="3"] #grid.grid.two .meta button {
+    min-height: 36px;
+  }
+  #modal .swatches44 button {
+    padding: 9px 6px;
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  :root[data-trim="true"] #grid article .info .meta {
+    position: static;
+    display: flex;
+    background: none;
+    justify-content: flex-end;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  :root[data-trim="true"] #grid article .meta button:not([data-do="more"]) {
+    display: none;
+  }
+  :root[data-trim="true"] #grid article .meta button[data-do="more"] {
+    display: flex;
+    min-height: 36px;
+  }
+}
+@media (min-width: 761px) and (max-width: 950px) {
+  .bar {
+    gap: 8px;
+  }
+  header .bar .brand {
+    font-size: 17px;
+  }
+  header .bar #tools [data-do="random"] {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  header {
+    position: static;
+  }
+  nav#tabs {
+    position: static;
+    transform: none !important;
+  }
+  body {
+    padding-bottom: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton44,
+  header,
+  nav#tabs,
+  .preview img {
+    transition: none !important;
+    animation: none !important;
+  }
+}

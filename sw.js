@@ -1,4 +1,4 @@
-const CACHE = "mis-paginas-v4.3-1";
+const CACHE = "mis-paginas-v4.4-001";
 const shell = [
   "./",
   "index.html",
@@ -10,6 +10,9 @@ const shell = [
   "library.js",
   "profiles.js",
   "studio.js",
+  "intelligence.js",
+  "custody.js",
+  "polish.css",
   "workspace.js",
   "workspace.css",
   "studio.css",
@@ -62,6 +65,9 @@ self.addEventListener("fetch", (event) => {
     "library.js",
     "profiles.js",
     "studio.js",
+    "intelligence.js",
+    "custody.js",
+    "polish.css",
     "workspace.js",
     "workspace.css",
     "studio.css",
@@ -81,7 +87,11 @@ self.addEventListener("fetch", (event) => {
       try {
         if (core && !url.searchParams.has("sync"))
           url.searchParams.set("sync", Date.now());
-        if (!core && url.searchParams.has("v")) {
+        if (
+          !core &&
+          url.searchParams.has("v") &&
+          !url.searchParams.has("repair")
+        ) {
           const cached = await cache.match(key.href);
           if (
             cached &&
@@ -91,10 +101,25 @@ self.addEventListener("fetch", (event) => {
             return cached;
         }
         const response = await fetch(url.href, {
-          cache: core || url.searchParams.has("v") ? "no-store" : "default",
+          cache:
+            core || url.searchParams.has("v") || url.searchParams.has("repair")
+              ? "no-store"
+              : "default",
           signal: AbortSignal.timeout(8000),
         });
-        if (!response.ok) throw Error();
+        if (
+          !response.ok ||
+          (/\.js$/.test(path) &&
+            !response.headers.get("content-type")?.includes("javascript")) ||
+          (/\.css$/.test(path) &&
+            !response.headers.get("content-type")?.includes("css"))
+        )
+          throw Error();
+        if (
+          url.searchParams.has("repair") &&
+          !response.headers.get("content-type")?.startsWith("image/")
+        )
+          throw Error();
         await cache.put(key.href, response.clone()).catch(() => {});
         return response;
       } catch {

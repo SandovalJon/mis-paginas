@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="app-version" content="4.3" />
+    <meta name="app-version" content="4.4" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Mis páginas · SandovalJon</title>
     <meta name="theme-color" content="#10111a" />
@@ -14,15 +14,19 @@
     <link rel="icon" href="icon-192.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="stylesheet" href="css/all.min.css" />
-    <link rel="stylesheet" href="style.css?v=4.3" />
+    <link rel="stylesheet" href="style.css?v=4.4" />
     <script defer src="qr.js"></script>
-    <script defer src="profiles.js?v=4.3"></script>
-    <script defer src="app.js?v=4.3"></script>
-    <script defer src="studio.js?v=4.3"></script>
-    <link rel="stylesheet" href="workspace.css?v=4.3" />
-    <script defer src="workspace.js?v=4.3"></script>
-    <script defer src="library.js?v=4.3"></script>
-    <link rel="stylesheet" href="studio.css?v=4.3" />
+    <script defer src="profiles.js?v=4.4"></script>
+    <script defer src="app.js?v=4.4"></script>
+    <script defer src="studio.js?v=4.4"></script>
+    <link rel="stylesheet" href="workspace.css?v=4.4" />
+    <script defer src="workspace.js?v=4.4"></script>
+    <script defer src="intelligence.js?v=4.4"></script>
+    <script defer src="library.js?v=4.4"></script>
+    <script defer src="custody.js?v=4.4"></script>
+    <link rel="stylesheet" href="studio.css?v=4.4" />
+    <link rel="stylesheet" href="polish.css?v=4.4" />
+    <meta name="build" content="44.001" />
   </head>
   <body class="locked42">
     <form hidden id="gate">
@@ -77,6 +81,7 @@
         <div id="tools"></div>
       </div>
     </header>
+    <aside id="rail44" aria-label="Accesos rápidos"></aside>
     <main class="wrap">
       <progress
         hidden
@@ -135,8 +140,15 @@
         </div>
       </div>
       <div id="categories"></div>
+      <div id="picks44"></div>
       <div id="batch41"></div>
-      <section id="grid" aria-label="Proyectos"></section>
+      <section id="grid" aria-label="Proyectos">
+        <div
+          class="skeleton44"
+          role="status"
+          aria-label="Cargando proyectos"
+        ></div>
+      </section>
       <footer>
         <span id="status" role="status">Cargando…</span
         ><a
@@ -144,7 +156,7 @@
           target="_blank"
           rel="noopener"
           >Repositorios ↗</a
-        ><span>Mis páginas · v4.3</span>
+        ><span>Mis páginas · v4.4</span>
       </footer>
     </main>
     <button id="up41" hidden></button><button id="release41" hidden></button>

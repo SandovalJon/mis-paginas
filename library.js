@@ -10,7 +10,7 @@ const shortcutDefaults = {
   close: "Escape",
 };
 const shortcutLabels = {
-  search: "Buscar",
+  search: "Paleta de comandos",
   undo: "Deshacer",
   refresh: "Actualizar",
   favorites: "Favoritos",
@@ -56,6 +56,15 @@ const extras = {
 };
 const groups41 = {
   display: [
+    "mobileView",
+    "radius44",
+    "scheme44",
+    "rail44",
+    "smart44",
+    "swipe44",
+    "hold44",
+    "pinch44",
+    "collapse44",
     "brand",
     "logo",
     "font",
@@ -98,6 +107,7 @@ const groups41 = {
     "hideDescription",
   ],
   org: [
+    "saved44",
     "spaces",
     "external",
     "hiddenAt",
@@ -196,6 +206,7 @@ function persist41(next, old) {
   return persist42(next, old);
 }
 function save41(remember = true) {
+  if (booted && remember && !guest) log44();
   const next = clone(pref);
   if (!booted) return false;
   if (remember && committed) {
@@ -258,6 +269,7 @@ async function boot41() {
   historyReady = true;
   reschedule42();
   await refresh();
+  start44();
 }
 async function sync41() {
   if (guest || locked || !db41 || !booted) return;
@@ -270,7 +282,8 @@ async function sync41() {
   redraw41();
 }
 const visible41 = (p) =>
-  (!space43() || space43().names.includes(p.name)) &&
+  (globalMode || !space43() || space43().names.includes(p.name)) &&
+  !concealed44(p.name) &&
   !pref.hidden.includes(p.name) &&
   !(pref.discreet && p.locked);
 const private41 = (n) =>
@@ -315,6 +328,8 @@ function markSeen(names) {
 function searchFilter(p) {
   const f = filter41;
   return (
+    (!f.stage || String(pref.labels43[p.name]?.state || 0) === f.stage) &&
+    (!f.rating || (pref.labels43[p.name]?.rating || 0) >= Number(f.rating)) &&
     (!f.star || pref.fav.includes(p.name)) &&
     (!f.pin || pref.pins.includes(p.name)) &&
     (!f.tag || notes41(p.name).tags.some((t) => norm(t) === norm(f.tag))) &&
@@ -370,7 +385,7 @@ function filters41() {
     "Buscar y filtrar",
     `<label>Palabras clave<input id="words41" value="${esc($("search").value)}" placeholder="Título, nota o etiqueta"></label>
  <label>Etiqueta<select id="tag41">${opts([["", "Todas"], ...tags.map((t) => [t, t])], f.tag)}</select></label>
- <label>Estado<select id="type41">${opts(
+ ${advanced44(f)}<label>Visibilidad<select id="type41">${opts(
    [
      ["", "Todos"],
      ["public", "Públicos"],
@@ -390,7 +405,7 @@ function filters41() {
    f.days,
  )}</select></label>
  ${checkbox("star41", "Solo favoritos", f.star)}${checkbox("pin41", "Solo fijados", f.pin)}
- ${action("applyFilters", "check", "Aplicar")}${action("clearFilters", "rotate-left", "Limpiar filtros")}
+ ${action("saveQuery44", "bookmark", "Guardar colección")}${action("applyFilters", "check", "Aplicar")}${action("clearFilters", "rotate-left", "Limpiar filtros")}
  ${!pref.discreet && pref.queries.length ? "<h3>Búsquedas recientes</h3>" + pref.queries.map((q, i) => action("query41", "clock", q, i)).join("") + action("clearQueries", "trash", "Borrar búsquedas") : ""}`,
   );
 }
@@ -641,14 +656,14 @@ async function download41() {
     return alert(
       "Las contraseñas deben coincidir y tener al menos 10 caracteres.",
     );
-  const payload = { format: "sandoval-4.3", parts, preferences };
+  const payload = { format: "sandoval-4.4", parts, preferences };
   payload.digest = await digest43(payload);
   const blob = pass ? await backupCrypt(payload, pass) : payload;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([JSON.stringify(blob)], { type: "application/json" }),
   );
-  a.download = "Mis-paginas-4.3" + (pass ? "-cifrada" : "") + ".json";
+  a.download = "Mis-paginas-4.4" + (pass ? "-cifrada" : "") + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
@@ -709,7 +724,7 @@ async function storage41() {
  <p>Preferencias e imágenes · ${pretty(bytes(pref))}<br>Copias · ${pretty(backupBytes)}<br>Caché y datos temporales · ${pretty(other + cacheSize)}</p>
  ${action("cache", "rotate", "Renovar caché")} ${action("backupNow", "floppy-disk", "Crear copia local")}
  <h3>Restaurar preferencias</h3><p>Se conservan hasta seis copias locales anteriores, incluidas notas, imágenes e historial.</p>
- ${saved.map(([k], i) => "<div>" + action("recover", "clock-rotate-left", new Date(Number(k.split("-")[1])).toLocaleString("es"), i) + action("part42", "puzzle-piece", "Por elemento", i) + "</div>").join("") || "Aún no hay copias."}
+ ${saved.map(([k], i) => "<div>" + action("compareBackup44", "scale-balanced", "Comparar", i) + action("recover", "clock-rotate-left", new Date(Number(k.split("-")[1])).toLocaleString("es"), i) + action("part42", "puzzle-piece", "Por elemento", i) + "</div>").join("") || "Aún no hay copias."}
  ${saved.length ? action("deleteBackups", "trash", "Eliminar copias locales") : ""}
  <h3>Portadas</h3>${rows.map((p) => '<div class="asset41"><span>' + esc(p.title) + (pref.edits[p.name]?.image ? " · " + pretty(bytes(pref.edits[p.name].image)) : "") + "</span>" + button("edit", "pen", "Editar portada", p.name) + (pref.edits[p.name]?.image ? button("dropCover", "trash", "Restaurar portada", p.name) : button("reloadCover", "rotate", "Recargar portada", p.name)) + "</div>").join("")}`,
   );
@@ -792,7 +807,7 @@ function charts41(mode = "project") {
 function log41() {
   dialog(
     "Historial de versiones",
-    '<h3>4.3 · Biblioteca personal</h3><p>Perfiles, espacios, enlaces, estados, personalización y cifrado local opcional.</p><h3>4.2 · Espacio de trabajo</h3><p>Carpetas inteligentes, edición de portadas, comparación, copias cifradas y sesiones.</p><h3>4.1 · Organización y privacidad</h3><p>Orden independiente por carpeta, selección múltiple, notas, etiquetas, gestos y copias locales.</p><h3>4.0 · Biblioteca personal</h3><p>Carpetas, edición de tarjetas y comparación de versiones.</p><h3>3.3 · Actualización</h3><p>Actualización al recuperar la conexión y al volver a la pestaña.</p><h3>3.0 · Biblioteca visual</h3><p>Portadas, favoritos, filtros y modo sin conexión.</p><a target="_blank" rel="noopener" href="https://github.com/SandovalJon/mis-paginas/commits/master">Cambios en GitHub ↗</a>',
+    '<h3>4.4 · Biblioteca inteligente</h3><p>Control + K, colecciones dinámicas, temas, privacidad por proyecto, diagnóstico y transferencia cifrada.</p><h3>4.3 · Biblioteca personal</h3><p>Perfiles, espacios, enlaces, estados, personalización y cifrado local opcional.</p><h3>4.2 · Espacio de trabajo</h3><p>Carpetas inteligentes, edición de portadas, comparación, copias cifradas y sesiones.</p><h3>4.1 · Organización y privacidad</h3><p>Orden independiente por carpeta, selección múltiple, notas, etiquetas, gestos y copias locales.</p><h3>4.0 · Biblioteca personal</h3><p>Carpetas, edición de tarjetas y comparación de versiones.</p><h3>3.3 · Actualización</h3><p>Actualización al recuperar la conexión y al volver a la pestaña.</p><h3>3.0 · Biblioteca visual</h3><p>Portadas, favoritos, filtros y modo sin conexión.</p><a target="_blank" rel="noopener" href="https://github.com/SandovalJon/mis-paginas/commits/master">Cambios en GitHub ↗</a>',
   );
 }
 function keyName(e) {
@@ -860,6 +875,10 @@ function press41(e) {
   }
   if (document.querySelector("dialog[open]")) return;
   const input = e.target.matches("input,textarea,select,[contenteditable]");
+  if (command === "search" && !guest) {
+    e.preventDefault();
+    return commands44();
+  }
   if (command === "search" || (!input && e.key === "/")) {
     e.preventDefault();
     $("search").focus();
@@ -930,6 +949,8 @@ function goTab(to) {
   restoreView(to);
 }
 function changing41() {
+  if (pref.power || matchMedia("(prefers-reduced-motion:reduce)").matches)
+    return () => {};
   const rects = new Map(
     [...$("grid").querySelectorAll("article")].map((el) => [
       el.dataset.name,
@@ -937,8 +958,6 @@ function changing41() {
     ]),
   );
   return () => {
-    if (pref.power || matchMedia("(prefers-reduced-motion:reduce)").matches)
-      return;
     for (const el of $("grid").querySelectorAll("article")) {
       const from = rects.get(el.dataset.name),
         to = el.getBoundingClientRect();
@@ -1007,7 +1026,8 @@ document.addEventListener(
       { clientX: x, clientY: y } = e.touches[0];
     if (
       e.touches.length === 2 &&
-      pref.view === "grid" &&
+      view44() === "grid" &&
+      pref.pinch44 &&
       e.target.closest("#grid")
     ) {
       touch41 = {
@@ -1019,7 +1039,7 @@ document.addEventListener(
       return;
     }
     touch41 = { x, y, card };
-    if (card)
+    if (card && pref.hold44)
       touch41.timer = setTimeout(() => {
         if (!touch41) return;
         buzz();
@@ -1097,6 +1117,7 @@ document.addEventListener("touchend", (e) => {
       moveCard(t.card.dataset.name, dest.dataset.name);
     else more(items.find((p) => p.name === t.card.dataset.name));
   } else if (
+    pref.swipe44 &&
     innerWidth <= 950 &&
     Math.abs(x - t.x) > 78 &&
     Math.abs(y - t.y) < 50
@@ -1207,4 +1228,3 @@ for (const [id, act, i, label] of [
   ["up41", "top41", "arrow-up", "Volver arriba"],
 ])
   shortcutButton($(id), act, i, label);
-begin43();

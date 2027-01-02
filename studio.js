@@ -177,8 +177,9 @@ function delta42(current, from, to) {
           ...to[k].filter((n) => !from[k].includes(n)),
         ]),
       ];
-    } else if (["folders", "external", "spaces"].includes(k)) {
-      const byId = (a) => Object.fromEntries(a.map((f) => [f.id || f.name, f]));
+    } else if (["folders", "external", "spaces", "saved44"].includes(k)) {
+      const byId = (a = []) =>
+        Object.fromEntries(a.map((f) => [f.id || f.name, f]));
       next[k] = Object.values(
         merge42(byId(next[k]), byId(from[k]), byId(to[k])),
       );
@@ -664,6 +665,7 @@ async function setPin42(remove) {
   notice("Bloqueo activado");
 }
 function lock42() {
+  openedProjects44.clear();
   openedFolders.clear();
   if (guest || !pinConfig()) return;
   locked = true;
@@ -760,6 +762,17 @@ for (const event of ["pointerdown", "keydown", "pointermove", "wheel"])
     { passive: true },
   );
 function idleCheck() {
+  if (
+    vaultKey &&
+    pref.idle44 &&
+    !locked &&
+    Date.now() - lastActive > pref.idle44 * 60000
+  ) {
+    locked = true;
+    document.body.classList.add("locked42");
+    vaultQueue.finally(() => location.reload());
+    return;
+  }
   const mins = pinConfig()?.minutes;
   if (!guest && !locked && mins && Date.now() - lastActive >= mins * 60000)
     lock42();
@@ -1254,7 +1267,8 @@ function menu42(i = 0) {
       slider42("Sombras", "shadow", 0, 100, pref.shadow) +
       slider42("Efectos", "effects", 0, 100, pref.effects) +
       controls(
-        action("look43", "palette", "Identidad y efectos") +
+        action("style44", "swatchbook", "Temas y distribución") +
+          action("look43", "palette", "Identidad y efectos") +
           action("mobile43", "mobile", "Móvil y rendimiento") +
           action("admin43", "gauge", "Administración") +
           action("look", "image", "Fondos y tarjetas"),
@@ -1345,7 +1359,7 @@ function menu42(i = 0) {
       activeMenu +
       "</h3>" +
       pages[i]() +
-      "</div></div><p>Mis páginas · 4.3</p>",
+      "</div></div><p>Mis páginas · 4.4</p>",
   );
   $("modal").classList.add("wide42");
   if (matchMedia("(max-width:760px)").matches) {
@@ -1375,6 +1389,10 @@ function menu42(i = 0) {
     if (!el) continue;
     const prop = k.replace(/42$/, "");
     const adjust = () => {
+      if (k === "theme42" || k === "design42") {
+        pref.scheme44 = "default";
+        applyDesign44();
+      }
       pref[prop] =
         el.type === "checkbox"
           ? el.checked
@@ -1453,7 +1471,7 @@ async function refresh(manual = false) {
   return run();
 }
 function buzz() {
-  if (pref.vibrate && navigator.vibrate) navigator.vibrate(12);
+  if (pref.vibrate && navigator.vibrate) navigator.vibrate(9);
 }
 function visual42() {
   const root = document.documentElement;
