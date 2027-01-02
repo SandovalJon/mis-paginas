@@ -1,8 +1,22 @@
-# Mis páginas · 4.1
+# Mis páginas · 4.2
 
 [Biblioteca de SandovalJon](https://sandovaljon.github.io/mis-paginas/)
 
 Sitio estático para GitHub Pages. Para probarlo desde la raíz del repositorio ejecuta `python -m http.server 8080` y abre http://localhost:8080/. La carga de los archivos JSON requiere HTTP.
+
+## Novedades de la 4.2
+
+Cada sección conserva su búsqueda y sus filtros. El globo activa la búsqueda global. Ctrl+Z deshace y Ctrl+Y rehace dentro de la biblioteca. Los cambios realizados en otras pestañas no vacían el historial de deshacer local. La recuperación de sesión se configura en Ajustes → Biblioteca.
+
+En Carpetas puedes crear subcarpetas, duplicar una carpeta y aplicar reglas de favoritos, fecha, novedades, etiquetas, categoría o proyectos sin abrir. Arrastra una tarjeta a otra carpeta manual para moverla. Cada carpeta recuerda su orden. Un deslizamiento corto hacia la izquierda abre acciones rápidas y uno largo cambia de sección.
+
+Usa el menú de la tarjeta para editar el encuadre, personalizar el color o comparar dos proyectos. La pantalla dividida depende de que cada sitio admita la vista integrada. Ajustes → Apariencia permite importar hasta 40 imágenes por lote. Revisa los nombres de destino antes de confirmar. El recorte guarda el resultado comprimido. Conserva el original si prevés volver a recortarlo.
+
+Ajustes → Privacidad permite activar un PIN local opcional o iniciar una sesión temporal de invitado. El PIN es una barrera de interfaz y no cifra el almacenamiento del navegador ni restringe las URL públicas. La exportación admite una contraseña independiente de 10 caracteres o más. Sin contraseña se descarga JSON legible. Con contraseña se usa AES-GCM de 256 bits mediante Web Crypto, con una clave derivada mediante PBKDF2-SHA256, 600 000 iteraciones y sal aleatoria de 16 bytes. La contraseña no se guarda. Sin ella no podrás restaurar la copia cifrada.
+
+En Almacenamiento → Espacio y recuperación puedes restaurar preferencias completas o elegir una carpeta o un proyecto de una copia anterior. Las imágenes personalizadas se guardan por referencia para reutilizarlas en las copias. El modo invitado no guarda visitas ni preferencias en la biblioteca. El navegador conserva sus propias reglas de historial y caché.
+
+Las estadísticas diarias, semanales y mensuales y el CSV utilizan la actividad registrada desde la versión 4.2. El tiempo es una aproximación a los segundos de visibilidad dentro del visor. En pantalla dividida cuenta para los dos proyectos. No se rastrea el tiempo de las pestañas externas.
 
 ## Novedades de la 4.1
 

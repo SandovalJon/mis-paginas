@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="app-version" content="4.1" />
+    <meta name="app-version" content="4.2" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Mis páginas · SandovalJon</title>
     <meta name="theme-color" content="#10111a" />
@@ -14,12 +14,38 @@
     <link rel="icon" href="icon-192.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="stylesheet" href="css/all.min.css" />
-    <link rel="stylesheet" href="style.css?v=4.1" />
+    <link rel="stylesheet" href="style.css?v=4.2" />
     <script defer src="qr.js"></script>
-    <script defer src="app.js?v=4.1"></script>
-    <script defer src="library.js?v=4.1"></script>
+    <script defer src="app.js?v=4.2"></script>
+    <script defer src="studio.js?v=4.2"></script>
+    <script defer src="library.js?v=4.2"></script>
+    <link rel="stylesheet" href="studio.css?v=4.2" />
   </head>
-  <body>
+  <body class="locked42">
+    <form hidden id="gate">
+      <img src="icon-192.png" width="64" alt="" />
+      <h1>Biblioteca bloqueada</h1>
+      <label
+        >PIN local<input
+          id="pin42"
+          type="password"
+          maxlength="12"
+          inputmode="numeric"
+          autocomplete="off"
+          required
+      /></label>
+      <p id="pinError" role="alert"></p>
+      <button type="submit" id="unlock42">Desbloquear</button
+      ><button type="button" id="guestLogin">Entrar como invitado</button>
+    </form>
+    <input
+      type="file"
+      hidden
+      id="files42"
+      accept="image/png,image/jpeg,image/webp"
+      multiple
+    />
+    <aside hidden id="preview42"></aside>
     <header>
       <div class="wrap bar">
         <a class="brand" href="./"
@@ -50,8 +76,23 @@
         <h1 id="heading">Biblioteca</h1>
         <span id="count" aria-live="polite"></span>
         <div class="quick41">
-          <button id="filter41"></button><button id="select41"></button
-          ><button id="undo41"></button>
+          <button
+            data-do="global42"
+            id="global42"
+            aria-label="Buscar en toda la biblioteca"
+            title="Buscar en toda la biblioteca"
+          >
+            <i class="fa-solid fa-globe"></i></button
+          ><button id="filter41"></button><button id="select41"></button
+          ><button id="undo41"></button
+          ><button
+            id="redo42"
+            data-do="redo42"
+            aria-label="Rehacer"
+            title="Rehacer"
+          >
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
         </div>
         <div class="controls">
           <label class="sizer" title="Tamaño de tarjetas"
@@ -87,7 +128,7 @@
           target="_blank"
           rel="noopener"
           >Repositorios ↗</a
-        ><span>Mis páginas · v4.1</span>
+        ><span>Mis páginas · v4.2</span>
       </footer>
     </main>
     <button id="up41" hidden></button><button id="release41" hidden></button>

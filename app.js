@@ -149,7 +149,7 @@ function data(rows) {
         locked: !!c.restricted,
         version:
           p.name === selfName
-            ? "v4.1"
+            ? "v4.2"
             : c.version ||
               b?.version ||
               (b?.revision
@@ -250,7 +250,7 @@ function currentItems() {
     (p) =>
       visible41(p) &&
       (tab === "Biblioteca" ||
-        (tab === "Carpetas" && folder()?.names.includes(p.name)) ||
+        (tab === "Carpetas" && folderHas(folder(), p)) ||
         (tab === "Favoritos" && pref.fav.includes(p.name)) ||
         (tab === "Historial" && hits(p)) ||
         (tab === "Novedades" && p.fresh)),
@@ -288,7 +288,7 @@ function paintGrid() {
       pref.pins.includes(p.name),
       pref.fav.includes(p.name),
       tab,
-      tab === "Historial" && pref.visits[p.name],
+      !globalMode && tab === "Historial" && pref.visits[p.name],
       coverRevision,
     ]);
     if (el?.signature !== signature) {
@@ -306,7 +306,8 @@ function paintGrid() {
 function render() {
   const animate = changing41();
   cursor41 = -1;
-  $("tabs").innerHTML = Object.entries(tabs)
+  $("tabs").innerHTML = pref.nav
+    .map((k) => [k, tabs[k]])
     .map(([label, i]) => button("tab", i, label, label, tab === label, true))
     .join("");
   $("views").innerHTML = ["grid", "list", "compact"]
@@ -320,7 +321,7 @@ function render() {
       ),
     )
     .join("");
-  const current = currentItems(),
+  const current = globalMode ? items.filter(visible41) : currentItems(),
     q = norm($("search").value.trim());
   const matches41 = current.filter((p) => matches(p, q) && searchFilter(p));
   const available = Object.entries(cats)
@@ -350,23 +351,7 @@ function render() {
         "</option>",
     )
     .join("");
-  $("folderBar").innerHTML =
-    tab === "Carpetas"
-      ? pref.folders
-          .map((f) =>
-            button(
-              "folder",
-              f.icon || "folder",
-              f.title,
-              f.id,
-              folderId === f.id,
-              true,
-            ),
-          )
-          .join("") +
-        action("newFolder", "plus", "Nueva carpeta") +
-        (folder() ? action("editFolder", "pen", "Editar carpeta") : "")
-      : "";
+  $("folderBar").innerHTML = tab === "Carpetas" ? folderBar42() : "";
   const byTime = (a, b) => b.pushed_at.localeCompare(a.pushed_at),
     byName = (a, b) => a.title.localeCompare(b.title, "es");
   const manualOrder = activeFolder()?.order || pref.order;
@@ -385,7 +370,7 @@ function render() {
   filtered = matches41
     .filter((p) => category === "Todos" || p.g.includes(category))
     .sort((a, b) =>
-      tab === "Historial"
+      !globalMode && tab === "Historial"
         ? pref.visits[b.name].last - pref.visits[a.name].last
         : Number(pref.pins.includes(b.name)) -
             Number(pref.pins.includes(a.name)) || order[ordering()](a, b),
@@ -398,7 +383,11 @@ function render() {
     : "";
   $("sort").hidden = tab === "Historial";
   $("sort").value = ordering();
-  $("heading").textContent = tab === "Biblioteca" ? "Mis proyectos" : tab;
+  $("heading").textContent = globalMode
+    ? "Búsqueda global"
+    : tab === "Biblioteca"
+      ? "Mis proyectos"
+      : tab;
   const total = items.filter((p) => visible41(p)).length;
   $("count").textContent =
     filtered.length === total ? total : filtered.length + " de " + total;
@@ -430,7 +419,7 @@ function more(p) {
   dialog(
     p.title,
     `<div class="choices">${p.fresh ? action("seen41", "check", "Marcar como visto", n) : ""}${action("detail", "expand", "Vista previa y QR", n)}
- ${n === selfName ? "" : action("full", "maximize", "Pantalla completa", n)}
+ ${n === selfName ? "" : action("full", "maximize", "Pantalla completa", n) + action("split42", "table-columns", "Pantalla dividida", n)}
  ${action("edit", "pen", "Nombre, portada, notas y etiquetas", n)}
  ${action("history", "code-compare", "Comparar versiones", n)}
  ${action("fav", "star", pref.fav.includes(n) ? "Quitar de favoritos" : "Añadir a favoritos", n)}
@@ -441,6 +430,7 @@ function more(p) {
   );
 }
 function moveCard(n, target) {
+  if (pref.freeze) return notice("Orden bloqueado en Ajustes");
   if (!target || target === n || tab === "Historial") return;
   if (pref.pins.includes(n) !== pref.pins.includes(target))
     return notice("Fija o desfija la tarjeta antes de cambiarla de grupo.");
@@ -458,7 +448,7 @@ function moveCard(n, target) {
 let dragging;
 $("grid").addEventListener("dragstart", (e) => {
   const card = e.target.closest("article");
-  if (!card || tab === "Historial") return e.preventDefault();
+  if (pref.freeze || !card || tab === "Historial") return e.preventDefault();
   dragging = card.dataset.name;
   e.dataTransfer.setData("text/plain", dragging);
   e.dataTransfer.effectAllowed = "move";
@@ -505,7 +495,7 @@ function folderDialog(f) {
      ][i],
    ]),
    f?.icon,
- )}</select></label><label>Color <input id="fColor" type="color" value="${f?.color || "#ad95ff"}"></label><p>Selecciona los proyectos</p><div class="checks">${items
+ )}</select></label><label>Color <input id="fColor" type="color" value="${f?.color || "#ad95ff"}"></label>${folderFields(f)}<p>Selecciona los proyectos</p><div class="checks">${items
    .filter((p) => visible41(p))
    .map(
      (p) =>
@@ -514,6 +504,8 @@ function folderDialog(f) {
    .join("")}</div>
  ${action("saveFolder", "check", "Guardar carpeta")}${f ? action("deleteFolder", "trash", "Eliminar carpeta") : ""}`,
   );
+  $("rule42").onchange = ruleVisibility;
+  ruleVisibility();
   $("folderName").focus();
   $("folderName").dataset.id = f?.id || "";
 }
@@ -524,45 +516,18 @@ function edit(p) {
     `<p>Estos cambios se guardan en este navegador.</p>
  <label>Nombre<input id="customName" maxlength="64" value="${esc(p.title)}"></label>
  <label>Etiquetas<input id="tagsInput" value="${esc(notes41(n).tags.join(", "))}" placeholder="Trabajo, ideas, para probar"></label><label>Nota personal<textarea id="noteInput" maxlength="3000" rows="3">${esc(notes41(n).note)}</textarea></label><label>Imagen de portada<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>
- <div class="big" id="sample">${cover(p, false)}</div>
- <p>Carpetas</p><div class="checks">${pref.folders.map((f) => `<label><input type="checkbox" value="${f.id}" ${f.names.includes(n) ? "checked" : ""}> ${esc(f.title)}</label>`).join("")}</div>
+ ${cropWidget(p)}
+ <p>Carpetas</p><div class="checks">${pref.folders
+   .filter((f) => !f.rule)
+   .map(
+     (f) =>
+       `<label><input type="checkbox" value="${f.id}" ${f.names.includes(n) ? "checked" : ""}> ${esc(f.title)}</label>`,
+   )
+   .join("")}</div>
  <input id="extraFolder" maxlength="36" placeholder="Nueva carpeta (opcional)" aria-label="Nueva carpeta">
  ${action("apply", "check", "Guardar", n)}${action("original", "rotate-left", "Restaurar nombre y portada", n)}`,
   );
-  $("upload").onchange = async (e) => {
-    const file = e.target.files[0],
-      sample = $("sample"),
-      submit = document.querySelector("[data-do=apply]");
-    if (!file) return;
-    submit.disabled = true;
-    try {
-      if (file.size > 12000000) throw Error();
-      const bitmap = await createImageBitmap(file),
-        canvas = document.createElement("canvas");
-      canvas.width = 720;
-      canvas.height = 378;
-      const scale = Math.max(720 / bitmap.width, 378 / bitmap.height);
-      canvas
-        .getContext("2d")
-        .drawImage(
-          bitmap,
-          (720 - bitmap.width * scale) / 2,
-          (378 - bitmap.height * scale) / 2,
-          bitmap.width * scale,
-          bitmap.height * scale,
-        );
-      bitmap.close();
-      const img = new Image();
-      img.src = canvas.toDataURL("image/webp", 0.78);
-      sample.replaceChildren(img);
-      sample.dataset.new = "yes";
-    } catch {
-      sample.textContent = "Elige una imagen válida de hasta 12 MB.";
-      delete sample.dataset.new;
-    } finally {
-      submit.disabled = false;
-    }
-  };
+  enableCrop(p);
 }
 function createFolder(title, names) {
   return { title, names, id: crypto.randomUUID() };
@@ -578,7 +543,18 @@ function hiddenDialog() {
       : "") +
       items
         .filter((p) => pref.hidden.includes(p.name) && !private41(p.name))
-        .map((p) => action("restore", "eye", "Mostrar " + p.title, p.name))
+        .map((p) =>
+          action(
+            "restore",
+            "eye",
+            "Mostrar " +
+              p.title +
+              (pref.hiddenAt[p.name]
+                ? " · " + date(pref.hiddenAt[p.name])
+                : ""),
+            p.name,
+          ),
+        )
         .join("") || "<p>No hay proyectos ocultos.</p>",
   );
 }
@@ -648,15 +624,18 @@ async function importPrefs(file) {
   if (!file) return;
   try {
     if (file.size > 64000000) throw Error();
-    const payload = JSON.parse(await file.text());
+    const payload = await decrypt42(JSON.parse(await file.text()));
+    if (!payload) return;
     let next;
     if (payload.format === "sandoval-4")
       next = validatePrefs(payload.preferences);
-    else if (payload.format === "sandoval-4.1") {
+    else if (["sandoval-4.1", "sandoval-4.2"].includes(payload.format)) {
       const merged = clone(pref);
       for (const part of payload.parts) {
         if (!Object.hasOwn(groups41, part)) throw Error();
-        for (const k of groups41[part]) merged[k] = payload.preferences[k];
+        for (const k of groups41[part])
+          if (Object.hasOwn(payload.preferences, k))
+            merged[k] = payload.preferences[k];
       }
       next = validatePrefs(merged);
     } else throw Error();
@@ -669,7 +648,7 @@ async function importPrefs(file) {
     Object.assign(pref, next);
     updateUI();
   } catch {
-    alert("El archivo no es una copia válida de Mis páginas.");
+    alert("Revisa la contraseña y el archivo de copia de Mis páginas.");
   }
 }
 function fullscreen(p) {
@@ -686,8 +665,11 @@ function fullscreen(p) {
   stage.showModal();
   stage.requestFullscreen?.().catch(() => {});
   recordVisit(p.name);
+  startViewer([p.name]);
 }
 $("stage").onclose = () => {
+  stopViewer();
+  $("stage").classList.remove("split42");
   if (document.fullscreenElement === $("stage"))
     document.exitFullscreen().catch(() => {});
   $("stage").replaceChildren();
@@ -847,6 +829,8 @@ async function clearCache() {
   }
 }
 function recordVisit(n) {
+  if (guest || locked) return;
+  logVisit(n);
   pref.visits[n] = {
     count: (pref.visits[n]?.count || 0) + 1,
     last: Date.now(),
@@ -856,6 +840,9 @@ function recordVisit(n) {
 }
 
 function dialog(title, body) {
+  clearPreview();
+  $("modal").classList.remove("wide42", "context42");
+  $("modal").style.left = $("modal").style.top = "";
   $("modal").innerHTML =
     '<div class="dialogHead"><h2>' +
     esc(title) +
@@ -881,10 +868,7 @@ function detail(p) {
     });
 }
 function settings() {
-  dialog(
-    "Personalizar",
-    `<p>Tema</p><div class="row">${["dark", "light", "auto"].map((k, i) => button("theme", ["moon", "sun", "desktop"][i], ["Oscuro", "Claro", "Sistema"][i], k, pref.theme === k, true)).join("")}</div><p>Color de acento</p><input aria-label="Color de acento" type="color" id="color" value="${pref.color}"> ${button("default", "rotate-left", "Restablecer color", "", false, true)}<p>Los favoritos, el historial y las estadísticas se guardan en este navegador.</p>${button("clear", "trash", "Borrar historial y estadísticas", "", false, true)}${button("install", "download", "Instalar app", "", false, true)}<div class="choices">${action("two", "table-cells", pref.two ? "Usar una columna en móvil" : "Usar dos columnas en móvil")}${action("hidden", "eye-slash", "Ocultos (" + pref.hidden.length + ")")}${action("export", "file-export", "Exportar preferencias")}${action("import", "file-import", "Importar preferencias")}${action("cache", "rotate", "Renovar caché sin perder preferencias")}</div><input id="backup" type="file" accept=".json" hidden><p>La copia incluye imágenes e historial. Guárdala en un lugar privado.</p>${extraSettings()}<p>Mis páginas · v4.1</p>`,
-  );
+  menu42();
 }
 function stats() {
   const quantity = (n, one, many) => n + " " + (n === 1 ? one : many);
@@ -898,7 +882,7 @@ function stats() {
       seen.reduce((n, p) => n + hits(p), 0),
       "apertura",
       "aperturas",
-    )} · ${quantity(seen.length, "proyecto visitado", "proyectos visitados")} · ${quantity(items.filter((p) => visible41(p) && pref.fav.includes(p.name)).length, "favorito", "favoritos")}</p><div id="charts41">${charts41()}</div><h3>Enlaces por revisar</h3><p>${
+    )} · ${quantity(seen.length, "proyecto visitado", "proyectos visitados")} · ${quantity(items.filter((p) => visible41(p) && pref.fav.includes(p.name)).length, "favorito", "favoritos")}</p><div id="report42">${report42()}</div><div id="charts41">${charts41()}</div><h3>Enlaces por revisar</h3><p>${
       items
         .filter((p) => visible41(p) && p.bad)
         .map((p) => esc(p.title))
@@ -930,7 +914,91 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   const { do: act, id } = b.dataset;
+  if (locked) return;
+  if (["fav", "pins", "select41"].includes(act)) buzz();
   switch (act) {
+    case "menu42":
+      return menu42(+id);
+    case "redo42":
+      return stepHistory(true);
+    case "exitGuest":
+      sessionStorage.removeItem("guest42");
+      location.reload();
+      return;
+    case "guest42":
+      return startGuest();
+    case "privacy42":
+      return privacy42();
+    case "setPin":
+      return setPin42(false);
+    case "removePin":
+      return setPin42(true);
+    case "lock42":
+      return lock42();
+    case "global42":
+      globalMode = !globalMode;
+      category = "Todos";
+      filter41 = {};
+      $("search").focus();
+      return render();
+    case "unselectHidden":
+      selected = new Set(
+        filtered.map((p) => p.name).filter((n) => selected.has(n)),
+      );
+      return decorate41();
+    case "duplicate42": {
+      const f = clone(folder());
+      f.id = crypto.randomUUID();
+      f.title = f.title.slice(0, 50) + " · copia";
+      pref.folders.push(f);
+      folderId = f.id;
+      return updateUI();
+    }
+    case "navUp":
+    case "navDown": {
+      const at = pref.nav.indexOf(id),
+        to = at + (act === "navUp" ? -1 : 1);
+      if (to >= 0 && to < pref.nav.length) {
+        pref.nav.splice(at, 1);
+        pref.nav.splice(to, 0, id);
+        savePrefs();
+        render();
+        menu42(1);
+      }
+      return;
+    }
+    case "split42":
+      return split42(items.find((p) => p.name === id));
+    case "showPair":
+      return showPair(id);
+    case "importImages":
+      $("files42").value = "";
+      $("files42").click();
+      return;
+    case "saveFiles":
+      return saveFiles(b);
+    case "part42":
+      return restoreOne(id);
+    case "getProject":
+      return projectRestore(id);
+    case "getFolder": {
+      const f = validatePrefs(backupList[id][1]).folders.find(
+        (f) => f.id === $("oneFolder").value,
+      );
+      if (!f) return;
+      const match = pref.folders.find((a) => a.id === f.id);
+      if (match) Object.assign(match, f);
+      else pref.folders.push(f);
+      if (!pref.folders.some((a) => a.id === f.parent)) f.parent = "";
+      return updateUI();
+    }
+    case "period42":
+      return html42("report42", report42(id));
+    case "csv42":
+      return csv42();
+    case "quick42":
+      return more(items.find((p) => p.name === id));
+
     case "filters41":
       return filters41();
     case "clearFilters":
@@ -1115,10 +1183,13 @@ document.addEventListener("click", async (e) => {
       };
       pref.edits[id] = {
         title,
-        image: $("sample").dataset.new
-          ? $("sample").querySelector("img").src
+        image: $("crop42").dataset.edited
+          ? $("crop42").toDataURL("image/webp", 0.8)
           : pref.edits[id]?.image || "",
       };
+      if ($("customColor").checked)
+        pref.accentMap[id] = $("projectColor").value;
+      else delete pref.accentMap[id];
       const selected = checked();
       for (const f of pref.folders) {
         f.names = f.names.filter((n) => n !== id);
@@ -1132,6 +1203,7 @@ document.addEventListener("click", async (e) => {
       delete pref.edits[id];
       return updateUI();
     case "hide":
+      pref.hiddenAt[id] = Date.now();
       pref.hidden.push(id);
       updateUI();
       notice("Oculto. Puedes recuperarlo en Ajustes.");
@@ -1152,9 +1224,19 @@ document.addEventListener("click", async (e) => {
       return folderDialog(folder());
     case "saveFolder": {
       const title = $("folderName").value.trim();
-      if (!title) return $("folderName").focus();
+      if (!title) return ($("rule42").onchange = ruleVisibility);
+      ruleVisibility();
+      $("folderName").focus();
+      const rule = $("rule42").value,
+        term =
+          rule === "category" ? $("cat42").value : $("term42").value.trim(),
+        parent = $("parent42").value;
+      if (rule === "tag" && !term) return $("term42").focus();
       if ($("folderName").dataset.id)
         Object.assign(folder(), {
+          parent,
+          rule,
+          term,
           title,
           icon: $("fIcon").value,
           color: $("fColor").value,
@@ -1169,6 +1251,7 @@ document.addEventListener("click", async (e) => {
         });
       else {
         const f = createFolder(title, checked());
+        Object.assign(f, { parent, rule, term, sort: "recent" });
         f.icon = $("fIcon").value;
         f.color = $("fColor").value;
         pref.folders.push(f);
@@ -1179,6 +1262,7 @@ document.addEventListener("click", async (e) => {
     }
     case "deleteFolder":
       if (confirm("¿Eliminar esta carpeta? Los proyectos se conservan.")) {
+        for (const f of pref.folders) if (f.parent === folderId) f.parent = "";
         pref.folders = pref.folders.filter((f) => f.id !== folderId);
         updateUI();
       }
@@ -1261,8 +1345,10 @@ document.addEventListener("click", async (e) => {
       savePrefs();
       return settings();
     case "clear":
-      if (confirm("¿Borrar las visitas y estadísticas de este navegador?"))
+      if (confirm("¿Borrar las visitas y estadísticas de este navegador?")) {
         pref.visits = {};
+        pref.stats42 = {};
+      }
       $("modal").close();
       break;
     case "refresh":
@@ -1313,8 +1399,10 @@ document.addEventListener("change", (e) => {
   if (e.target.id === "color") savePrefs();
 });
 $("sort").onchange = (e) => {
-  if (activeFolder()) activeFolder().manual = e.target.value === "manual";
-  if (!activeFolder()?.manual) pref.sort = e.target.value;
+  if (activeFolder()) {
+    activeFolder().sort = e.target.value;
+    activeFolder().manual = e.target.value === "manual";
+  } else pref.sort = e.target.value;
   savePrefs();
   render();
 };
@@ -1379,7 +1467,7 @@ function checkResponse(res) {
   }
   throw Error("GitHub " + res.status);
 }
-async function refresh(manual = false) {
+async function refreshCore(manual = false) {
   if (!booted) return;
   if (busy) {
     pendingManual ||= manual;
@@ -1425,12 +1513,17 @@ async function refresh(manual = false) {
     if (local) throw Error();
     if (limited())
       return syncStatus(false, "Catálogo guardado · " + limitMessage());
-    if (!manual && cached?.key === key && Date.now() - cached.time < 300000) {
+    if (
+      !manual &&
+      cached?.key === key &&
+      Date.now() - Math.max(cached.time, read("lastOk", 0)) <
+        Math.max(60000, pref.interval * 60000)
+    ) {
       if (renderedRows !== JSON.stringify(cached.rows)) data(cached.rows);
       return syncStatus(
         true,
         "GitHub · " + new Date(cached.time).toLocaleTimeString("es"),
-        cached.time,
+        Math.max(cached.time, read("lastOk", 0)),
       );
     }
     const rows = [];
@@ -1460,10 +1553,21 @@ async function refresh(manual = false) {
     }
     if (!rows.length) throw Error();
     if (JSON.stringify(rows) !== renderedRows) data(rows);
-    save("snapshot", { key: sourceKey, rows, time: Date.now() });
+    save("lastOk", Date.now());
+    if (
+      cached?.key !== sourceKey ||
+      JSON.stringify(rows) !== JSON.stringify(cached.rows)
+    )
+      save("snapshot", { key: sourceKey, rows, time: Date.now() });
+    else save("checked42", Date.now());
     save("last", start);
     syncStatus(true, "Actualizado a las " + clock() + " · GitHub");
   } catch {
+    problems.push(
+      new Date().toLocaleTimeString() +
+        " · " +
+        (local ? "Sin conexión" : "Consulta incompleta"),
+    );
     $("status").textContent = !cfg
       ? "No se pudo cargar la biblioteca. Pulsa Actualizar para reintentar."
       : local || !navigator.onLine
@@ -1487,7 +1591,12 @@ async function refresh(manual = false) {
   }
 }
 function resume() {
-  if (!document.hidden && Date.now() - lastCheck > 30000) refresh();
+  if (
+    pref.interval &&
+    !document.hidden &&
+    Date.now() - lastCheck > pref.interval * 60000
+  )
+    refresh();
 }
 document.addEventListener("visibilitychange", resume);
 window.addEventListener("focus", resume);
@@ -1495,9 +1604,6 @@ window.addEventListener("pageshow", (e) => {
   if (e.persisted) refresh();
 });
 window.addEventListener("online", () => refresh());
-setInterval(() => {
-  if (!document.hidden && Date.now() - lastCheck >= 300000) refresh();
-}, 300000);
 document.addEventListener("change", (e) => {
   if (e.target.id === "backup") importPrefs(e.target.files[0]);
 });
@@ -1523,8 +1629,10 @@ function syncStatus(ok, text, time) {
   $("sync").classList.toggle("ok", ok);
 }
 window.addEventListener("storage", (e) => {
-  if (!e.newValue) return;
+  if (guest || locked || !e.newValue) return;
   try {
+    if (e.key === "sj3-checked42")
+      return syncStatus(true, "Comprobado en otra pestaña");
     if (e.key === "sj3-changed") return sync41();
     if (e.key === "sj3-prefs" && !db41) {
       Object.assign(pref, validatePrefs(JSON.parse(e.newValue)));
@@ -1560,6 +1668,7 @@ window.addEventListener(
   (e) => {
     if (pullY === null) return;
     const delta = e.touches[0].clientY - pullY;
+    $("pull").style.setProperty("--pull", Math.min(100, delta) + "%");
     $("pull").textContent =
       delta > 90
         ? "Suelta para actualizar"

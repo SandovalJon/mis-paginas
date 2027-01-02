@@ -56,6 +56,15 @@ const extras = {
 };
 const groups41 = {
   display: [
+    "design",
+    "glass",
+    "shadow",
+    "effects",
+    "interval",
+    "vibrate",
+    "freeze",
+    "resume",
+    "nav",
     "theme",
     "color",
     "view",
@@ -73,10 +82,10 @@ const groups41 = {
     "hideVersion",
     "hideDescription",
   ],
-  org: ["order", "pins", "fav", "folders", "hidden"],
-  images: ["edits"],
+  org: ["hiddenAt", "order", "pins", "fav", "folders", "hidden"],
+  images: ["edits", "accentMap"],
   notes: ["annotations"],
-  activity: ["visits", "queries", "seen"],
+  activity: ["stats42", "visits", "queries", "seen"],
 };
 const groupNames = {
   display: "Apariencia, fondo y atajos",
@@ -126,7 +135,7 @@ function extraPrefs(x, out, key, names) {
     f.order = names(orig.order || []);
     f.manual = !!orig.manual;
   });
-  return out;
+  return validate42(x, out, key, names);
 }
 let db41,
   committed,
@@ -139,54 +148,31 @@ let db41,
   booted = false,
   restorePosition = true;
 const clone = structuredClone.bind(window);
-function readState() {
+async function readState() {
+  await loadAssets();
   return new Promise((resolve, reject) => {
     const req = db41
       .transaction("library")
       .objectStore("library")
       .get("current");
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => resolve(expand42(req.result));
     req.onerror = () => reject(req.error);
   });
 }
 function persist41(next, old) {
-  if (!db41) return save("prefs", next);
-  const tx = db41.transaction("library", "readwrite"),
-    store = tx.objectStore("library");
-  store.put(next, "current");
-  if (old) {
-    const key = "backup-" + Date.now() + "-" + crypto.randomUUID();
-    store.put(old, key);
-    const keys = store.getAllKeys();
-    keys.onsuccess = () =>
-      keys.result
-        .filter((k) => k.startsWith("backup-"))
-        .sort()
-        .reverse()
-        .slice(6)
-        .forEach((k) => store.delete(k));
-  }
-  tx.oncomplete = () => {
-    save("changed", crypto.randomUUID());
-    try {
-      localStorage.removeItem("sj3-prefs");
-    } catch {}
-  };
-  tx.onabort = () => {
-    notice("No se guardó el cambio. Revisa el espacio disponible.");
-  };
-  return true;
+  return persist42(next, old);
 }
 function save41(remember = true) {
   const next = clone(pref);
   if (!booted) return false;
   if (remember && committed) {
-    undoStack.push(committed);
+    redoStack.length = 0;
+    undoStack.push({ before: committed, after: next });
     if (undoStack.length > 12) undoStack.shift();
   }
   const result = persist41(next, remember ? committed : null);
   if (result) committed = next;
-  $("undo41").disabled = !undoStack.length;
+  updateHistoryButtons();
   return result;
 }
 function redraw41() {
@@ -196,15 +182,10 @@ function redraw41() {
   else render();
 }
 function undo41() {
-  if (!undoStack.length) return notice("No hay cambios para deshacer");
-  const last = undoStack.pop();
-  Object.assign(pref, last);
-  save41(false);
-  redraw41();
-  notice("Cambio deshecho");
+  stepHistory(false);
 }
 async function boot41() {
-  Object.assign(pref, clone(extras));
+  Object.assign(pref, clone(extras), clone(defaults42));
   if (!read("start41", null)) save("start41", new Date(previous).toISOString());
   try {
     db41 = await new Promise((resolve, reject) => {
@@ -225,15 +206,18 @@ async function boot41() {
   folderId = pref.folders[0]?.id;
   theme();
   $("undo41").disabled = true;
+  remember42();
+  historyReady = true;
+  reschedule42();
   await refresh();
 }
 async function sync41() {
-  if (!db41 || !booted) return;
+  if (guest || locked || !db41 || !booted) return;
   const state = await readState();
   if (!state) return;
   Object.assign(pref, validatePrefs(state));
   committed = clone(pref);
-  undoStack = [];
+  reschedule42();
   $("undo41").disabled = true;
   redraw41();
 }
@@ -251,8 +235,10 @@ const tags41 = (v) =>
         .filter(Boolean),
     ),
   ].slice(0, 24);
-const activeFolder = () => (tab === "Carpetas" ? folder() : null);
-const ordering = () => (activeFolder()?.manual ? "manual" : pref.sort);
+const activeFolder = () =>
+  !globalMode && tab === "Carpetas" ? folder() : null;
+const ordering = () =>
+  activeFolder()?.sort || (activeFolder()?.manual ? "manual" : pref.sort);
 function sort41(names) {
   const f = activeFolder();
   const prior = f ? f.order || [] : pref.order;
@@ -262,6 +248,7 @@ function sort41(names) {
   const result = all.map((n) => (group.has(n) ? names[i++] : n));
   if (f) {
     f.manual = true;
+    f.sort = "manual";
     f.order = result;
   } else {
     pref.order = result;
@@ -319,7 +306,7 @@ const opts = (pairs, v) =>
     .join("");
 function rememberQuery() {
   const q = $("search").value.trim().slice(0, 100);
-  if (q && !pref.discreet && pref.queries[0] !== q) {
+  if (!guest && q && !pref.discreet && pref.queries[0] !== q) {
     pref.queries = [q, ...pref.queries.filter((v) => v !== q)].slice(0, 12);
     save41(false);
   }
@@ -388,7 +375,7 @@ function badges41(p) {
 }
 function date41(p) {
   if (p.bad) return "⚠ Revisar enlace";
-  if (tab === "Historial")
+  if (tab === "Historial" && !globalMode)
     return pref.hideDate ? "" : "Visto " + date(pref.visits[p.name].last);
   return [
     !pref.hideVersion && p.version.startsWith("v") ? esc(p.version) : "",
@@ -440,7 +427,9 @@ function decorate41() {
       .setAttribute("data-count", fresh);
   $("batch41").innerHTML =
     (has ? action("clearFilters", "xmark", "Quitar filtros") : "") +
-    (pref.discreet ? action("discreet", "eye-slash", "Modo discreto") : "") +
+    (pref.discreet && !guest
+      ? action("discreet", "eye-slash", "Modo discreto")
+      : "") +
     (tab === "Novedades" && filtered.length
       ? action("seen41", "check-double", "Marcar visibles como vistas")
       : "") +
@@ -452,6 +441,7 @@ function decorate41() {
         (selected.size ? action("batchMenu", "layer-group", "Acciones") : "") +
         action("stopSelect", "xmark", "Salir")
       : "");
+  extraRender42();
   if (restorePosition && items.length) {
     restorePosition = false;
     try {
@@ -464,7 +454,7 @@ function batchMenu() {
   dialog(
     "Selección · " + selected.size,
     `<div class="choices">${action("mass", "star", "Añadir a favoritos", "fav")}${action("mass", "minus", "Quitar de favoritos", "unfav")}${action("mass", "thumbtack", "Fijar", "pins")}${action("mass", "thumbtack", "Desfijar", "unpins")}${action("mass", "eye-slash", "Ocultar", "hide")}${action("mass", "check", "Marcar como vistos", "seen")}</div>
- <label>Carpeta<select id="batchFolder">${opts([["", "Nueva carpeta"], ...pref.folders.map((f) => [f.id, f.title])], "")}</select></label><input id="batchName" placeholder="Nombre si es nueva" maxlength="36">${action("mass", "folder-plus", "Añadir a carpeta", "folder")}
+ <label>Carpeta<select id="batchFolder">${opts([["", "Nueva carpeta"], ...pref.folders.filter((f) => !f.rule).map((f) => [f.id, path42(f)])], "")}</select></label><input id="batchName" placeholder="Nombre si es nueva" maxlength="36">${action("mass", "folder-plus", "Añadir a carpeta", "folder")}
  <input id="batchTag" maxlength="150" placeholder="Etiquetas separadas por comas">${action("mass", "tags", "Añadir etiquetas", "tag")}`,
   );
 }
@@ -475,7 +465,10 @@ function mass(op) {
   if (op === "fav" || op === "pins") pref[op] = add(pref[op]);
   if (op === "unfav" || op === "unpins")
     pref[op.slice(2)] = remove(pref[op.slice(2)]);
-  if (op === "hide") pref.hidden = add(pref.hidden);
+  if (op === "hide") {
+    for (const n of names) pref.hiddenAt[n] = Date.now();
+    pref.hidden = add(pref.hidden);
+  }
   if (op === "folder") {
     const f = pref.folders.find((f) => f.id === $("batchFolder").value);
     if (f) f.names = add(f.names);
@@ -499,28 +492,6 @@ function mass(op) {
   notice("Cambios aplicados a " + names.length + " proyectos");
 }
 
-function extraSettings() {
-  return (
-    '<div class="choices">' +
-    action("look", "palette", "Apariencia y fondos") +
-    action("keys41", "keyboard", "Atajos de teclado") +
-    action("storage41", "database", "Espacio y copias") +
-    action(
-      "discreet",
-      pref.discreet ? "eye" : "eye-slash",
-      pref.discreet ? "Salir del modo discreto" : "Modo discreto",
-    ) +
-    action("duplicates", "clone", "Posibles duplicados") +
-    action("log41", "clock-rotate-left", "Historial de versiones") +
-    "</div>" +
-    checkbox(
-      "randomPrivate",
-      "Excluir privados del botón aleatorio",
-      pref.noPrivate,
-    ) +
-    checkbox("warm41", "Precargar favoritos públicos", pref.prefetch)
-  );
-}
 function look() {
   dialog(
     "Apariencia",
@@ -598,22 +569,35 @@ function exportOptions() {
       Object.keys(groups41)
         .map((k) => checkbox("include" + k, groupNames[k], true))
         .join("") +
+      secretField(
+        "pass42",
+        "Contraseña opcional para cifrar (mínimo 10 caracteres)",
+      ) +
+      secretField("passAgain42", "Repetir contraseña") +
+      tip(
+        "Guárdala por separado. Sin ella no se puede abrir una copia cifrada.",
+      ) +
       action("download41", "download", "Descargar copia"),
   );
 }
-function download41() {
+async function download41() {
   const parts = Object.keys(groups41).filter((k) => $("include" + k).checked);
   if (!parts.length) return alert("Selecciona al menos una sección.");
   const preferences = Object.fromEntries(
     parts.flatMap((k) => groups41[k]).map((k) => [k, pref[k]]),
   );
+  const pass = $("pass42").value;
+  if (pass !== $("passAgain42").value || (pass && pass.length < 10))
+    return alert(
+      "Las contraseñas deben coincidir y tener al menos 10 caracteres.",
+    );
+  const payload = { format: "sandoval-4.2", parts, preferences };
+  const blob = pass ? await backupCrypt(payload, pass) : payload;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
-    new Blob([JSON.stringify({ format: "sandoval-4.1", parts, preferences })], {
-      type: "application/json",
-    }),
+    new Blob([JSON.stringify(blob)], { type: "application/json" }),
   );
-  a.download = "Mis-paginas-4.1.json";
+  a.download = "Mis-paginas-4.2" + (pass ? "-cifrada" : "") + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
@@ -652,7 +636,8 @@ async function storage41() {
     }
   } catch {}
   if (!marker.isConnected) return;
-  backupList = saved;
+  const backupBytes = bytes(saved);
+  backupList = saved.map(([k, v]) => [k, expand42(v)]);
   const other = Object.keys(localStorage)
     .filter((k) => k.startsWith("sj3-"))
     .reduce((v, k) => v + bytes(localStorage.getItem(k)), 0);
@@ -660,10 +645,10 @@ async function storage41() {
     "Espacio y copias",
     `<p>Uso aproximado de la biblioteca en este navegador</p>
  <h3>${pretty(bytes(pref) + bytes(saved) + other + cacheSize)}</h3>
- <p>Preferencias e imágenes · ${pretty(bytes(pref))}<br>Copias · ${pretty(bytes(saved))}<br>Caché y datos temporales · ${pretty(other + cacheSize)}</p>
+ <p>Preferencias e imágenes · ${pretty(bytes(pref))}<br>Copias · ${pretty(backupBytes)}<br>Caché y datos temporales · ${pretty(other + cacheSize)}</p>
  ${action("cache", "rotate", "Renovar caché")} ${action("backupNow", "floppy-disk", "Crear copia local")}
  <h3>Restaurar preferencias</h3><p>Se conservan hasta seis copias locales anteriores, incluidas notas, imágenes e historial.</p>
- ${saved.map(([k], i) => action("recover", "clock-rotate-left", new Date(Number(k.split("-")[1])).toLocaleString("es"), i)).join("") || "Aún no hay copias."}
+ ${saved.map(([k], i) => "<div>" + action("recover", "clock-rotate-left", new Date(Number(k.split("-")[1])).toLocaleString("es"), i) + action("part42", "puzzle-piece", "Por elemento", i) + "</div>").join("") || "Aún no hay copias."}
  ${saved.length ? action("deleteBackups", "trash", "Eliminar copias locales") : ""}
  <h3>Portadas</h3>${rows.map((p) => '<div class="asset41"><span>' + esc(p.title) + (pref.edits[p.name]?.image ? " · " + pretty(bytes(pref.edits[p.name].image)) : "") + "</span>" + button("edit", "pen", "Editar portada", p.name) + (pref.edits[p.name]?.image ? button("dropCover", "trash", "Restaurar portada", p.name) : button("reloadCover", "rotate", "Recargar portada", p.name)) + "</div>").join("")}`,
   );
@@ -746,7 +731,7 @@ function charts41(mode = "project") {
 function log41() {
   dialog(
     "Historial de versiones",
-    '<h3>4.1 · Organización y privacidad</h3><p>Orden independiente por carpeta, selección múltiple, notas, etiquetas, gestos y copias locales.</p><h3>4.0 · Biblioteca personal</h3><p>Carpetas, edición de tarjetas y comparación de versiones.</p><h3>3.3 · Actualización</h3><p>Actualización al recuperar la conexión y al volver a la pestaña.</p><h3>3.0 · Biblioteca visual</h3><p>Portadas, favoritos, filtros y modo sin conexión.</p><a target="_blank" rel="noopener" href="https://github.com/SandovalJon/mis-paginas/commits/master">Cambios en GitHub ↗</a>',
+    '<h3>4.2 · Espacio de trabajo</h3><p>Carpetas inteligentes, edición de portadas, comparación, copias cifradas y sesiones.</p><h3>4.1 · Organización y privacidad</h3><p>Orden independiente por carpeta, selección múltiple, notas, etiquetas, gestos y copias locales.</p><h3>4.0 · Biblioteca personal</h3><p>Carpetas, edición de tarjetas y comparación de versiones.</p><h3>3.3 · Actualización</h3><p>Actualización al recuperar la conexión y al volver a la pestaña.</p><h3>3.0 · Biblioteca visual</h3><p>Portadas, favoritos, filtros y modo sin conexión.</p><a target="_blank" rel="noopener" href="https://github.com/SandovalJon/mis-paginas/commits/master">Cambios en GitHub ↗</a>',
   );
 }
 function keyName(e) {
@@ -876,17 +861,12 @@ function toggleSelect(n) {
 }
 function goTab(to) {
   clearTimeout(searchTimer);
-  try {
-    sessionStorage.setItem("sj-scroll-" + tab, scrollY);
-  } catch {}
+  saveSession();
   tab = to;
-  restorePosition = true;
-  window.scrollTo(0, 0);
-  category = "Todos";
-  filter41 = {};
-  selecting = false;
+  scrollTo(0, 0);
   selected.clear();
-  $("search").value = "";
+  selecting = false;
+  restoreView(to);
 }
 function changing41() {
   const rects = new Map(
@@ -939,12 +919,7 @@ document.addEventListener("change", (e) => {
     savePrefs();
   }
 });
-document.addEventListener("contextmenu", (e) => {
-  const el = e.target.closest("article");
-  if (!el) return;
-  e.preventDefault();
-  if (!touch41?.held) more(items.find((p) => p.name === el.dataset.name));
-});
+document.addEventListener("contextmenu", context42);
 let touch41,
   ignoreUntil = 0;
 function distance41(t) {
@@ -981,6 +956,7 @@ document.addEventListener(
     if (card)
       touch41.timer = setTimeout(() => {
         if (!touch41) return;
+        buzz();
         touch41.held = true;
         card.classList.add("touch41");
         pullY = null;
@@ -1036,6 +1012,14 @@ document.addEventListener("touchend", (e) => {
     ignoreUntil = Date.now() + 400;
   } else if (t.held) {
     ignoreUntil = Date.now() + 450;
+    const toFolder = document
+      .elementFromPoint(x, y)
+      ?.closest("[data-do=folder]");
+    if (toFolder && !pref.freeze) {
+      folderDrop(t.card.dataset.name, toFolder.dataset.id);
+      finish41();
+      return;
+    }
     const dest = document.elementFromPoint(x, y)?.closest("article");
     if (dest && dest !== t.card)
       moveCard(t.card.dataset.name, dest.dataset.name);
@@ -1045,7 +1029,14 @@ document.addEventListener("touchend", (e) => {
     Math.abs(x - t.x) > 78 &&
     Math.abs(y - t.y) < 50
   ) {
-    const tabs41 = Object.keys(tabs),
+    if (t.card && x < t.x && t.x - x < 150) {
+      ignoreUntil = Date.now() + 400;
+      buzz();
+      more(items.find((p) => p.name === t.card.dataset.name));
+      finish41();
+      return;
+    }
+    const tabs41 = pref.nav,
       next = tabs41[tabs41.indexOf(tab) + (x < t.x ? 1 : -1)];
     if (next) {
       ignoreUntil = Date.now() + 350;
@@ -1137,4 +1128,5 @@ for (const [id, act, i, label] of [
   ["up41", "top41", "arrow-up", "Volver arriba"],
 ])
   shortcutButton($(id), act, i, label);
-boot41();
+start42();
+
